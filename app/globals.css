@@ -1,16 +1,19 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f5f7f6, #111715);
-  --surface: light-dark(#ffffff, #1a221f);
-  --text: light-dark(#17211d, #e6ecea);
-  --muted: light-dark(#56645e, #9daba5);
-  --line: light-dark(#d9e0dd, #2e3935);
-  --accent: light-dark(#0b6b4f, #63c9a4);
-  --on-accent: light-dark(#ffffff, #0d1512);
+  --bg: light-dark(#eef3f4, #060b11);
+  --surface: light-dark(#ffffff, #0f1820);
+  --glass: light-dark(rgb(255 255 255 / .84), rgb(12 21 29 / .82));
+  --text: light-dark(#0e1b22, #e8f1f4);
+  --muted: light-dark(#4a5d66, #9fb3bd);
+  --line: light-dark(#d0dce0, #22343f);
+  --accent: light-dark(#08705f, #3fe0b5);
+  --on-accent: light-dark(#ffffff, #04120e);
   --alert: light-dark(#a8321f, #ff9d8a);
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--font), sans-serif; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--text); font: 400 1rem/1.6 var(--font), sans-serif; }
 a { color: var(--accent); text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 h1, h2, h3 { line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
@@ -18,9 +21,8 @@ h1 { font-size: 1.75rem; margin: 1rem 0; }
 h2 { font-size: 1.125rem; }
 h3 { font-size: 1.125rem; margin: .25rem 0 .5rem; }
 main, .site { max-width: 46rem; margin: 0 auto; padding: 1rem; }
-.site { padding-bottom: 0; }
-.site a { font-weight: 700; color: var(--text); text-decoration: none; }
-.narrow { max-width: 24rem; }
+.site { display: flex; justify-content: space-between; align-items: center; padding-bottom: 0; }
+.site a { font-weight: 800; color: var(--text); text-decoration: none; }
 .muted { color: var(--muted); }
 .small { font-size: .875rem; }
 .error { color: var(--alert); }
@@ -61,8 +63,66 @@ input, select, textarea, .button { font: inherit; color: inherit; background: va
 .form { display: grid; gap: .875rem; }
 .form label { display: grid; gap: .25rem; font-size: .875rem; color: var(--muted); flex: 1 1 10rem; }
 .form input, .form select, .form textarea { color: var(--text); width: 100%; font-size: 1rem; }
-.form textarea { resize: vertical; }
+.form textarea { resize: vertical; field-sizing: content; line-height: 1.6; }
+.admin .card { padding: 1.25rem; margin: 1rem 0; }
+.admin .card h2 { font-size: 1.375rem; margin: .5rem 0 .75rem; }
+.admin .card h3 { font-size: .875rem; color: var(--muted); margin: 1rem 0 .25rem; }
+.edit { border-top: 1px solid var(--line); }
+.edit summary { padding: .75rem 0; min-height: 2.75rem; color: var(--accent); font-weight: 600; cursor: pointer; }
+.actions .button { flex: 1; }
+.pick { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; margin: -.5rem 0 .25rem; font-weight: 600; cursor: pointer; }
+.pick input { width: 1.375rem; height: 1.375rem; min-height: 0; margin: 0; accent-color: var(--accent); }
+.admin .card:has(.pick :checked) { border-color: var(--accent); }
+.bulk { position: sticky; bottom: .75rem; z-index: 1; padding: .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 32px rgb(0 0 0 / .28); margin-bottom: env(safe-area-inset-bottom); }
+.bulk p { margin: 0 0 .5rem; }
+.bulk .row { flex-wrap: nowrap; gap: .5rem; }
+.bulk .button { padding-inline: .5rem; flex: 1 1 auto; }
+.form [role="status"]:empty { display: none; }
+.login { padding-top: 35svh; }
 @media (max-width: 40rem) {
   .chips { flex-wrap: nowrap; overflow-x: auto; margin-inline: -1rem; padding-inline: 1rem; }
   .chip { flex: none; }
 }
+
+.toggle { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: none; color: inherit; cursor: pointer; }
+.toggle svg { transition: rotate .5s cubic-bezier(.2, .8, .2, 1); }
+:root[data-theme="light"] .toggle svg { rotate: 180deg; }
+
+/* Trang chủ và trang lọc: phân tử 3D nằm cố định phía sau, tin trôi phía trước. */
+.scene { position: fixed; inset: 0; height: 100lvh; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
+.scene[data-ready] { opacity: 1; }
+.scene canvas { display: block; }
+.home .card { background: var(--glass); backdrop-filter: blur(14px) saturate(1.3); border-radius: 14px; transition: border-color .25s, transform .25s; }
+.home .card.rise:hover { border-color: var(--accent); transform: translateY(-3px); }
+.hero h1 { font-size: clamp(2.75rem, 11vw, 5.5rem); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; margin: 0; }
+.hero h1 span { display: inline-block; white-space: pre; }
+.hero .lead { font-size: 1.125rem; max-width: 26rem; margin: .75rem 0 1.5rem; }
+.hero { padding-top: 40svh; }
+.stage-head { min-height: 62svh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: .5rem; padding-bottom: 1rem; }
+.stage-head h2 { font-size: clamp(2.25rem, 8vw, 4rem); font-weight: 800; line-height: 1.1; letter-spacing: -.025em; margin: 0; }
+.specimen { margin: 0; color: var(--accent); font-weight: 600; }
+.specimen span { margin-left: .5rem; color: var(--muted); font-weight: 400; }
+.specimen sub { font-size: .7em; line-height: 0; }
+.more { display: inline-flex; align-items: center; margin-top: .5rem; text-decoration: none; }
+.home > .stage:last-child { padding-bottom: 20svh; }
+
+@media (min-width: 62.5rem) {
+  .site, main.home { max-width: 80rem; padding-inline: 2.5rem; }
+  .home > :not(.scene) { max-width: 38rem; }
+  .hero { min-height: calc(100svh - 5rem); padding-top: 0; display: flex; flex-direction: column; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 span { animation: word .9s cubic-bezier(.2, .8, .2, 1) calc(var(--i) * 90ms) backwards; }
+  .hero > :not(h1) { animation: fade .8s .45s backwards; }
+  @supports (animation-timeline: view()) {
+    .rise { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .stage-head > * { animation: rise linear backwards; animation-timeline: view(); animation-range: entry 0% cover 25%; }
+  }
+}
+@keyframes word { from { opacity: 0; transform: perspective(600px) translateY(60%) rotateX(-70deg); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: perspective(900px) translateY(3rem) rotateX(-14deg); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Trang lọc và trang duyệt không chừa chỗ cho phân tử trên màn hình hẹp, nên làm mờ để không rối chữ. */
+@media (max-width: 62.49rem) { .stage:not(.login) > .scene[data-ready] { opacity: .12; } }

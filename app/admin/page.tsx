@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { formatDay, isStatus, STATUSES, STORY_COLUMNS, storyDay, type Status, type Story } from "@/lib/news";
+import { MoleculeCanvas } from "@/components/molecule-canvas";
+import { StoryMeta } from "@/components/story-card";
+import { isStatus, STATUSES, STORY_COLUMNS, type Status, type Story } from "@/lib/news";
 import { logout } from "./actions";
+import { BulkReview } from "./bulk";
 import { ReviewForm } from "./review-form";
 
 export const metadata: Metadata = { title: "Duyệt tin", robots: { index: false } };
@@ -33,8 +36,29 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   if (list.error) throw new Error(`Không đọc được tin: ${list.error.message}`);
   const total = list.count ?? list.data.length;
 
+  const cards = list.data.map((s) => (
+        <article key={s.id} className="card">
+          {status === "draft" && (
+            <label className="pick"><input type="checkbox" name="ids" value={s.id} form="bulk" />Chọn tin này</label>
+          )}
+          <StoryMeta story={s} showDay />
+          <h2>{s.title}</h2>
+          <p>{s.summary}</p>
+          <h3>Vì sao quan trọng</h3>
+          <p>{s.why_it_matters}</p>
+          <h3>Nguồn để đối chiếu</h3>
+          <ul className="sources">
+            {s.articles.map((a) => (
+              <li key={a.id}><a href={a.url} target="_blank" rel="noopener noreferrer">{a.sources?.name}: {a.title}</a></li>
+            ))}
+          </ul>
+          <ReviewForm story={s} />
+        </article>
+      ));
+
   return (
-    <main>
+    <main className="home stage admin" data-molecule={0}>
+      <MoleculeCanvas />
       <div className="row between">
         <h1>Duyệt tin</h1>
         <form action={logout}><button className="button">Đăng xuất</button></form>
@@ -52,17 +76,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
         ))}
       </nav>
       <p>{total} tin{total > LIMIT && `, đang hiện ${LIMIT} tin mới nhất`}</p>
-      {list.data.map((s) => (
-        <article key={s.id} className="card">
-          <p className="meta">{formatDay(storyDay(s))}</p>
-          <ReviewForm story={s} />
-          <ul className="sources">
-            {s.articles.map((a) => (
-              <li key={a.id}><a href={a.url} target="_blank" rel="noopener noreferrer">{a.sources?.name}: {a.title}</a></li>
-            ))}
-          </ul>
-        </article>
-      ))}
+      {status === "draft" && total > 0 ? <BulkReview>{cards}</BulkReview> : cards}
     </main>
   );
 }

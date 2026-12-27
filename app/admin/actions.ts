@@ -31,7 +31,7 @@ export async function logout() {
 
 export async function saveStory(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await requireAdmin();
-  const [title, summary, why] = [text(form, "title"), text(form, "summary"), text(form, "why_it_matters")];
+  const [title, summary, why] = [text(form, "title").replace(/\s+/g, " "), text(form, "summary"), text(form, "why_it_matters")];
   const [region, topic, status] = [text(form, "region"), text(form, "topic"), text(form, "status")];
   const priority = Number(text(form, "priority"));
   if (!title || !summary || !why) return { error: "Tiêu đề, tóm tắt và lý do quan trọng không được để trống." };
@@ -51,4 +51,24 @@ export async function saveStory(_: FormState, form: FormData): Promise<FormState
   updateTag(STORIES_TAG);
   refresh();
   return { ok: "Đã lưu." };
+}
+
+/** Duyệt nhiều tin nháp một lần. Chỉ đổi trạng thái, và chỉ với tin còn là nháp. */
+export async function moveDrafts(_: FormState, form: FormData): Promise<FormState> {
+  const supabase = await requireAdmin();
+  const status = text(form, "status");
+  const ids = form.getAll("ids").map(String);
+  if (!ids.length) return { error: "Chưa chọn tin nào." };
+  if (status !== "published" && status !== "archived") return { error: "Thao tác không hợp lệ." };
+
+  const { data, error } = await supabase
+    .from("stories").update({ status }).in("id", ids).eq("status", "draft").select("id");
+  if (error || !data.length) {
+    console.error("moveDrafts", error?.message ?? "0 rows");
+    return { error: "Chưa lưu được tin nào. Hãy tải lại trang rồi thử lại." };
+  }
+  updateTag(STORIES_TAG);
+  refresh();
+  const missed = ids.length - data.length;
+  return { ok: `${status === "published" ? "Đã đăng" : "Đã bỏ qua"} ${data.length} tin.${missed ? ` ${missed} tin không còn là nháp nên giữ nguyên.` : ""}` };
 }

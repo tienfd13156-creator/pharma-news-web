@@ -2,10 +2,12 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { supabaseKey, supabaseUrl } from "./env";
-import { STORY_COLUMNS, type Filters, type Story } from "./news";
+import { STORY_COLUMNS, TOP_PRIORITY, type Filters, type Story } from "./news";
 
 export const STORIES_TAG = "stories";
 export const PAGE_SIZE = 20;
+const TOP_SIZE = 3;
+const REGION_SIZE = 6;
 
 /** Client ẩn danh: RLS chỉ trả về tin đã đăng. Lưu cache 5 phút, trừ khi tìm kiếm. */
 function publicClient(cached: boolean) {
@@ -19,6 +21,30 @@ function publicClient(cached: boolean) {
         }),
     },
   });
+}
+
+/** Ba mục của trang chủ. Tin đã nằm ở Nổi bật thì không lặp lại trong mục khu vực. */
+export async function homeStories() {
+  const latest = () => publicClient(true)
+    .from("stories")
+    .select(STORY_COLUMNS)
+    .eq("status", "published")
+    .order("news_date", { ascending: false, nullsFirst: false })
+    .order("priority")
+    .order("created_at", { ascending: false })
+    .order("id");
+  const results = await Promise.all([
+    latest().eq("priority", TOP_PRIORITY).limit(TOP_SIZE).overrideTypes<Story[], { merge: false }>(),
+    latest().eq("region", "vietnam").limit(REGION_SIZE + TOP_SIZE).overrideTypes<Story[], { merge: false }>(),
+    latest().eq("region", "world").limit(REGION_SIZE + TOP_SIZE).overrideTypes<Story[], { merge: false }>(),
+  ]);
+  const [top, vietnam, world] = results.map(({ data, error }) => {
+    if (error) throw new Error(`Không đọc được tin trang chủ: ${error.message}`);
+    return data;
+  });
+  const shown = new Set(top.map((s) => s.id));
+  const rest = (list: Story[]) => list.filter((s) => !shown.has(s.id)).slice(0, REGION_SIZE);
+  return { top, vietnam: rest(vietnam), world: rest(world) };
 }
 
 export async function listStories({ region, topic, q, page }: Filters) {

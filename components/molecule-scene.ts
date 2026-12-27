@@ -1,0 +1,251 @@
+import {
+  AdditiveBlending, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DirectionalLight, Group,
+  InstancedMesh, MathUtils, Matrix4, MeshPhysicalMaterial, NormalBlending, PerspectiveCamera, PMREMGenerator, Points,
+  PointsMaterial, Quaternion, Scene, SphereGeometry, Vector3, WebGLRenderer,
+} from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { MOLECULE_DATA, type Atom } from "./molecule-data";
+
+const RADIUS: Record<Atom[0], number> = { C: 0.42, H: 0.24, O: 0.44, N: 0.44, S: 0.56 };
+/** bg phải trùng --bg trong globals.css. */
+const PALETTE = {
+  dark: { C: "#19c79a", H: "#b9d8ff", O: "#ff5d6c", N: "#7a6bff", S: "#ffc247", bond: "#4a6f86", dust: "#4fe3c1", bg: "#060b11" },
+  light: { C: "#0c7f6c", H: "#ffffff", O: "#e5484d", N: "#5746d9", S: "#e8a100", bond: "#9fb4c0", dust: "#0c7f6c", bg: "#eef3f4" },
+};
+const BOND = 0.11;
+const DUST = 260;
+const ATOMS = Math.max(...MOLECULE_DATA.map((m) => m.atoms.length));
+const BONDS = Math.max(...MOLECULE_DATA.map((m) => m.bonds.length));
+const UP = new Vector3(0, 1, 0);
+
+const fract = (n: number) => n - Math.floor(n);
+const noise = (i: number, k: number) => fract(Math.sin(i * 127.1 + k * 311.7) * 43758.5453) * 2 - 1;
+
+/** Nguyên tử thừa của phân tử nhỏ hơn thì ẩn (cỡ 0) ở quanh rìa để bay vào khi đổi hình. */
+const MOLS = MOLECULE_DATA.map(({ atoms, bonds }) => ({
+  bonds,
+  el: Array.from({ length: ATOMS }, (_, i) => atoms[i]?.[0] ?? "H"),
+  size: Array.from({ length: ATOMS }, (_, i) => (atoms[i] ? RADIUS[atoms[i][0]] : 0)),
+  pos: Array.from({ length: ATOMS }, (_, i) =>
+    atoms[i] ? new Vector3(atoms[i][1], atoms[i][2], atoms[i][3]) : new Vector3(noise(i, 1), noise(i, 2), noise(i, 3)).setLength(7)),
+}));
+const SCATTER = Array.from({ length: ATOMS }, (_, i) => new Vector3(noise(i, 4), noise(i, 5), noise(i, 6)).multiplyScalar(3.4));
+
+function glowTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const g = c.getContext("2d")!;
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,255,255,1)");
+  r.addColorStop(0.35, "rgba(255,255,255,.35)");
+  r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  return new CanvasTexture(c);
+}
+
+function cloud(count: number, size: number, map: CanvasTexture) {
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(count * 3), 3));
+  geometry.setAttribute("color", new BufferAttribute(new Float32Array(count * 3), 3));
+  const material = new PointsMaterial({ size, map, vertexColors: true, transparent: true, depthWrite: false });
+  const points = new Points(geometry, material);
+  points.frustumCulled = false;
+  return points;
+}
+
+export function startScene(host: HTMLElement): () => void {
+  const renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  host.append(renderer.domElement);
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(35, 1, 0.1, 100);
+  camera.position.z = 20;
+
+  const pmrem = new PMREMGenerator(renderer);
+  const room = new RoomEnvironment();
+  const env = pmrem.fromScene(room, 0.04);
+  scene.environment = env.texture;
+  room.dispose();
+  pmrem.dispose();
+  const key = new DirectionalLight("#ffffff", 2);
+  key.position.set(4, 6, 8);
+  const rim = new DirectionalLight("#7a6bff", 4);
+  rim.position.set(-7, -3, -5);
+  scene.add(key, rim);
+
+  const ball = new SphereGeometry(1, 40, 28);
+  const stick = new CylinderGeometry(1, 1, 1, 14, 1, true);
+  const atomMat = new MeshPhysicalMaterial({ roughness: 0.22, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.12 });
+  const bondMat = new MeshPhysicalMaterial({ roughness: 0.3, metalness: 0.5 });
+  const atoms = new InstancedMesh(ball, atomMat, ATOMS);
+  const bonds = new InstancedMesh(stick, bondMat, BONDS * 2);
+  atoms.frustumCulled = bonds.frustumCulled = false;
+  const glow = glowTexture();
+  const halo = cloud(ATOMS, 3.2, glow);
+  const dust = cloud(DUST, 0.16, glow);
+  const body = new Group();
+  body.add(atoms, bonds, halo);
+  scene.add(body, dust);
+  const dustPos = dust.geometry.getAttribute("position");
+  for (let i = 0; i < DUST; i++) dustPos.setXYZ(i, noise(i, 7) * 16, noise(i, 8) * 10, noise(i, 9) * 8 - 2);
+
+  // Sáng / tối
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const colors: Record<Atom[0], Color> = { C: new Color(), H: new Color(), O: new Color(), N: new Color(), S: new Color() };
+  function paint() {
+    const chosen = document.documentElement.dataset.theme;
+    const dark = chosen ? chosen === "dark" : systemDark.matches;
+    const p = PALETTE[dark ? "dark" : "light"];
+    for (const e of Object.keys(colors) as Atom[0][]) colors[e].set(p[e]);
+    bondMat.color.set(p.bond);
+    renderer.setClearColor(p.bg, 1);
+    scene.environmentIntensity = dark ? 0.55 : 1;
+    rim.intensity = dark ? 5 : 1.5;
+    halo.visible = dark;
+    halo.material.blending = AdditiveBlending;
+    halo.material.opacity = 0.4;
+    dust.material.blending = dark ? AdditiveBlending : NormalBlending;
+    dust.material.opacity = dark ? 0.8 : 0.35;
+    const c = new Color(p.dust);
+    const attr = dust.geometry.getAttribute("color");
+    for (let i = 0; i < DUST; i++) attr.setXYZ(i, c.r, c.g, c.b);
+    attr.needsUpdate = true;
+    dust.material.needsUpdate = true;
+    wake();
+  }
+
+  // Cuộn trang quyết định phân tử nào đang hiện: 0..2, phần lẻ là đang đổi hình.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const stages = document.getElementsByClassName("stage") as HTMLCollectionOf<HTMLElement>;
+  function target() {
+    let m = Number(stages[0]?.dataset.molecule ?? 0);
+    for (let i = 1; i < stages.length; i++) {
+      const top = stages[i].getBoundingClientRect().top / innerHeight;
+      const t = MathUtils.smoothstep(1 - top, 0.05, 0.75);
+      m = MathUtils.lerp(m, Number(stages[i].dataset.molecule), calm.matches ? Math.round(t) : t);
+    }
+    return m;
+  }
+
+  const at = Array.from({ length: ATOMS }, () => new Vector3());
+  const mat = new Matrix4();
+  const quat = new Quaternion();
+  const dir = new Vector3();
+  const mid = new Vector3();
+  const scale = new Vector3();
+  const tint = new Color();
+
+  function shape(m: number) {
+    const from = Math.min(Math.floor(m), MOLS.length - 2);
+    const a = MOLS[from];
+    const b = MOLS[from + 1];
+    const t = m - from;
+    const haloPos = halo.geometry.getAttribute("position");
+    const haloColor = halo.geometry.getAttribute("color");
+    for (let i = 0; i < ATOMS; i++) {
+      const ti = MathUtils.smootherstep(t, 0.12 * (noise(i, 10) + 1), 1 - 0.12 * (noise(i, 11) + 1));
+      at[i].lerpVectors(a.pos[i], b.pos[i], ti).addScaledVector(SCATTER[i], Math.sin(Math.PI * ti));
+      const r = MathUtils.lerp(a.size[i], b.size[i], ti);
+      atoms.setMatrixAt(i, mat.compose(at[i], quat.identity(), scale.setScalar(r)));
+      atoms.setColorAt(i, tint.lerpColors(colors[a.el[i]], colors[b.el[i]], ti));
+      haloPos.setXYZ(i, at[i].x, at[i].y, at[i].z);
+      const g = r / 0.45;
+      haloColor.setXYZ(i, tint.r * g, tint.g * g, tint.b * g);
+    }
+    const link = (mol: typeof a, offset: number, strength: number) => {
+      for (let i = 0; i < BONDS; i++) {
+        const pair = mol.bonds[i];
+        const r = pair ? BOND * MathUtils.clamp(strength, 0, 1) : 0;
+        if (r < 0.001) { bonds.setMatrixAt(offset + i, mat.makeScale(0, 0, 0)); continue; }
+        const [p, q] = [at[pair[0]], at[pair[1]]];
+        dir.subVectors(q, p);
+        const length = dir.length();
+        quat.setFromUnitVectors(UP, dir.divideScalar(length));
+        bonds.setMatrixAt(offset + i, mat.compose(mid.addVectors(p, q).multiplyScalar(0.5), quat, scale.set(r, length, r)));
+      }
+    };
+    link(a, 0, 1 - t * 4);
+    link(b, BONDS, t * 4 - 3);
+    atoms.instanceMatrix.needsUpdate = bonds.instanceMatrix.needsUpdate = true;
+    atoms.instanceColor!.needsUpdate = haloPos.needsUpdate = haloColor.needsUpdate = true;
+  }
+
+  let wide = true;
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = host;
+    if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(w, h);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    wide = w >= 1000;
+    const view = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+    body.position.set(wide ? view * camera.aspect * 0.25 : 0, wide ? 0 : view * 0.215, 0);
+    body.scale.setScalar(Math.min(wide ? 1.1 : 1, (view * camera.aspect * (wide ? 0.46 : 0.88)) / 11));
+    wake();
+  }
+
+  const pointer = { x: 0, y: 0 };
+  const onPointer = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    pointer.x = (e.clientX / innerWidth) * 2 - 1;
+    pointer.y = (e.clientY / innerHeight) * 2 - 1;
+  };
+
+  let frame = 0;
+  let last = 0;
+  let spin = 0;
+  let now = target();
+  function draw(time: number) {
+    frame = 0;
+    const dt = Math.min((time - last) / 1000, 0.05);
+    last = time;
+    const still = calm.matches;
+    now = still ? target() : MathUtils.damp(now, target(), 7, dt);
+    if (!still) {
+      spin += dt * 0.22;
+      body.rotation.x = MathUtils.damp(body.rotation.x, 0.25 + pointer.y * 0.35, 4, dt);
+      body.rotation.z = Math.sin(spin * 0.8) * 0.12;
+      dust.rotation.y = spin * 0.12;
+      dust.position.y = MathUtils.damp(dust.position.y, (scrollY / innerHeight) * 0.5 % 4, 4, dt);
+    }
+    body.rotation.y = Math.sin(spin) * 0.75 + now * 1.6 + (still ? 0 : pointer.x * 0.4);
+    shape(now);
+    renderer.render(scene, camera);
+    if (!still) wake();
+  }
+  function wake() {
+    if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  const onVisible = () => { last = performance.now(); wake(); };
+
+  const themeWatch = new MutationObserver(paint);
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const sizeWatch = new ResizeObserver(resize);
+  sizeWatch.observe(host);
+  systemDark.addEventListener("change", paint);
+  calm.addEventListener("change", wake);
+  addEventListener("scroll", wake, { passive: true });
+  addEventListener("pointermove", onPointer, { passive: true });
+  document.addEventListener("visibilitychange", onVisible);
+  paint();
+  resize();
+  host.dataset.ready = "";
+
+  return () => {
+    cancelAnimationFrame(frame);
+    themeWatch.disconnect();
+    sizeWatch.disconnect();
+    systemDark.removeEventListener("change", paint);
+    calm.removeEventListener("change", wake);
+    removeEventListener("scroll", wake);
+    removeEventListener("pointermove", onPointer);
+    document.removeEventListener("visibilitychange", onVisible);
+    atoms.dispose();
+    bonds.dispose();
+    for (const d of [ball, stick, atomMat, bondMat, glow, env, halo.geometry, halo.material, dust.geometry, dust.material]) d.dispose();
+    renderer.dispose();
+    renderer.domElement.remove();
+    delete host.dataset.ready;
+  };
+}

@@ -1,9 +1,9 @@
 # Pharma News
 
-Web đọc tin ngành dược Việt Nam và thế giới. Tin do bản tin tự động 7:00 sáng ghi vào Supabase (`pharma-news`) ở trạng thái nháp; người duyệt đăng tin tại `/admin`.
+Web đọc tin ngành dược Việt Nam và thế giới. Tin do lịch chạy hằng ngày của Claude (khoảng 6:00 sáng) ghi vào Supabase (`pharma-news`) ở trạng thái nháp; người duyệt đăng tin tại `/admin`.
 
 ```
-Bản tin 7:00 -> Supabase (stories, articles, sources, runs) -> web này
+Lịch 6:00 -> Supabase (stories, articles, sources, runs) -> web này
 ```
 
 ## Chạy trên máy
@@ -39,6 +39,17 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 - Đăng hoặc gỡ tin ở `/admin` có hiệu lực ngay. Sửa thẳng trong Supabase thì web cập nhật sau khoảng 5 phút.
 - `priority = 1` được hiểu là quan trọng nhất và gắn nhãn "Nổi bật".
 - Nút "Nghe" dùng giọng đọc có sẵn trên thiết bị; máy không có giọng tiếng Việt sẽ báo cho người dùng.
+
+## Giao diện 3D
+
+- `components/molecule-scene.ts` vẽ bằng Three.js; `molecule-data.ts` là tọa độ 3D của aspirin (Nổi bật), artemisinin (Việt Nam) và penicillin G (Thế giới).
+- Phần tử có class `stage` và `data-molecule` quyết định phân tử nào hiện khi cuộn tới.
+- Three.js tải sau phần chữ. Tab ẩn thì dừng vẽ; máy bật "giảm chuyển động" thấy hình tĩnh; máy không có WebGL chỉ thấy nền trơn.
+- Sáng/tối theo máy, đổi bằng nút trên đầu trang.
+
+## Duyệt nhiều tin
+
+Ở tab Nháp, đánh dấu từng tin hoặc bấm "Chọn tất cả", rồi "Đăng N tin". Mỗi lần tối đa 50 tin đang hiện. Tin đang sửa dở phải lưu trước.
 
 ## Học gì từ LiAi
 
