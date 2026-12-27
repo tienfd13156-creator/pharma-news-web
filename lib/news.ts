@@ -1,0 +1,120 @@
+export const REGIONS = { vietnam: "Việt Nam", world: "Thế giới" } as const;
+
+export const TOPICS = {
+  regulatory: "Pháp lý",
+  registration: "Đăng ký thuốc",
+  gmp_quality: "GMP & chất lượng",
+  approval: "Phê duyệt thuốc",
+  recall_safety: "Thu hồi & an toàn",
+  patent_generic: "Patent & generic",
+  tender_pricing: "Đấu thầu & giá",
+  supply_chain: "Chuỗi cung ứng",
+  business: "Doanh nghiệp & M&A",
+  research: "Nghiên cứu",
+  other: "Khác",
+} as const;
+
+export const STATUSES = { draft: "Nháp", published: "Đã đăng", archived: "Lưu trữ" } as const;
+
+/** Schema chỉ quy định 1..3; web hiểu 1 là quan trọng nhất. */
+export const TOP_PRIORITY = 1;
+
+export type Region = keyof typeof REGIONS;
+export type Topic = keyof typeof TOPICS;
+export type Status = keyof typeof STATUSES;
+
+export type Article = {
+  id: string;
+  title: string;
+  url: string;
+  published_on: string | null;
+  sources: { name: string; domain: string } | null;
+};
+
+export type Story = {
+  id: string;
+  slug: string;
+  title: string;
+  summary: string;
+  why_it_matters: string;
+  region: Region;
+  topic: Topic;
+  organizations: string[];
+  priority: number;
+  status: Status;
+  news_date: string | null;
+  published_at: string | null;
+  created_at: string;
+  articles: Article[];
+};
+
+export const STORY_COLUMNS =
+  "id,slug,title,summary,why_it_matters,region,topic,organizations,priority,status,news_date,published_at,created_at,articles(id,title,url,published_on,sources(name,domain))";
+
+const has = <T extends object>(obj: T, key: unknown): key is keyof T =>
+  typeof key === "string" && Object.hasOwn(obj, key);
+
+export const isRegion = (v: unknown): v is Region => has(REGIONS, v);
+export const isTopic = (v: unknown): v is Topic => has(TOPICS, v);
+export const isStatus = (v: unknown): v is Status => has(STATUSES, v);
+
+export type Filters = { region?: Region; topic?: Topic; q?: string; page: number };
+type Params = Record<string, string | string[] | undefined>;
+
+export function parseFilters(params: Params): Filters {
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+  const region = one(params.khu_vuc);
+  const topic = one(params.chu_de);
+  const page = Number(one(params.trang));
+  return {
+    region: isRegion(region) ? region : undefined,
+    topic: isTopic(topic) ? topic : undefined,
+    q: cleanSearch(one(params.q) ?? "") || undefined,
+    page: Number.isInteger(page) && page > 1 && page <= 1000 ? page : 1,
+  };
+}
+
+/** Bỏ ký tự có nghĩa đặc biệt trong bộ lọc PostgREST và LIKE. */
+export function cleanSearch(q: string): string {
+  return q.replace(/[,()"'\\%*:_]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
+}
+
+export function filterHref(f: Partial<Filters>): string {
+  const p = new URLSearchParams();
+  if (f.region) p.set("khu_vuc", f.region);
+  if (f.topic) p.set("chu_de", f.topic);
+  if (f.q) p.set("q", f.q);
+  if (f.page && f.page > 1) p.set("trang", String(f.page));
+  const s = p.toString();
+  return s ? `/?${s}` : "/";
+}
+
+const VN = "Asia/Ho_Chi_Minh";
+
+/** Ngày của tin, dạng YYYY-MM-DD theo giờ Việt Nam. */
+export function storyDay(s: Pick<Story, "news_date" | "created_at">): string {
+  return s.news_date ?? new Date(s.created_at).toLocaleDateString("en-CA", { timeZone: VN });
+}
+
+export function formatDay(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString("vi-VN", {
+    weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC",
+  });
+}
+
+export function groupByDay<T extends Pick<Story, "news_date" | "created_at">>(stories: T[]): [string, T[]][] {
+  const groups = new Map<string, T[]>();
+  for (const s of stories) {
+    const day = storyDay(s);
+    groups.set(day, [...(groups.get(day) ?? []), s]);
+  }
+  return [...groups];
+}
+
+export function sourceNames(s: Story): string[] {
+  return [...new Set(s.articles.map((a) => a.sources?.name ?? new URL(a.url).hostname))];
+}
+
+export function speechText(s: Pick<Story, "title" | "summary" | "why_it_matters">): string {
+  return `${s.title}. ${s.summary} Vì sao quan trọng: ${s.why_it_matters}`;
+}
