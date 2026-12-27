@@ -107,6 +107,8 @@ html:has(.bulk) { scroll-padding-block: 1rem 9.5rem; }
 .story h1 { font-size: clamp(1.75rem, 7vw, 2.75rem); font-weight: 800; line-height: 1.2; letter-spacing: -.02em; margin: .5rem 0 1rem; }
 .story article > p { max-width: 34rem; line-height: 1.7; }
 .story .lead { font-size: 1.125rem; margin-top: 1.5rem; }
+/* Căn đều cho đoạn văn dài, chữ nhỏ hơn trên điện thoại để khoảng trắng ít bị giãn; tiêu đề, nhãn và danh sách vẫn căn trái. */
+.story .lead, .why p, .full p { text-align: justify; }
 .home .why { margin: 1.25rem 0; padding: 1.25rem; border-color: var(--accent); }
 .why h2 { margin: 0 0 .5rem; color: var(--accent); }
 .why p { margin: 0; max-width: 34rem; font-size: 1.125rem; line-height: 1.6; }
@@ -182,6 +184,8 @@ html:has(.bulk) { scroll-padding-block: 1rem 9.5rem; }
 /* Trang duyệt trên màn hình hẹp không có chỗ cho phân tử. */
 @media (max-width: 62.49rem) {
   .admin > .scene { display: none; }
+  .story .lead { font-size: 1rem; }
+  .why p { font-size: 1.0625rem; }
   .story-top { min-height: 8.5rem; max-width: 11rem; }
   .small-hero h1 { display: flex; align-items: flex-end; min-height: 7.5rem; max-width: 11rem; padding-bottom: 1rem; }
 }

@@ -5,7 +5,7 @@ import { Listen } from "@/components/listen";
 import { MoleculeCanvas } from "@/components/molecule-canvas";
 import { Specimen } from "@/components/specimen";
 import { StoryMeta } from "@/components/story-card";
-import { MOLECULE_OF } from "@/lib/molecules";
+import { figureOf } from "@/lib/figures";
 import { formatDay, speechText, storyDay } from "@/lib/news";
 import { getStory } from "@/lib/stories";
 
@@ -27,13 +27,13 @@ export async function generateMetadata({ params }: PageProps<"/tin/[slug]">): Pr
 
 export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
   const s = await load(params);
-  const index = MOLECULE_OF[s.region];
+  const figure = figureOf(s);
   return (
-    <main className="home stage story" data-molecule={index}>
+    <main className="home stage story" data-figure={figure}>
       <MoleculeCanvas corner />
       <div className="story-top">
         <Link className="back" href="/">Tất cả tin</Link>
-        <Specimen index={index} />
+        <Specimen figure={figure} />
       </div>
       <article>
         <h1>{s.title}</h1>

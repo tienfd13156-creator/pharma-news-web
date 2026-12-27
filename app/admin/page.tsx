@@ -61,7 +61,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       ));
 
   return (
-    <main className="home stage admin" data-molecule={0}>
+    <main className="home stage admin" data-figure="aspirin">
       <MoleculeCanvas />
       <div className="row between">
         <h1>Duyệt tin</h1>

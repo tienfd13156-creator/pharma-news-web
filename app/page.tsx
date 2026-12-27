@@ -5,17 +5,16 @@ import { MoleculeCanvas } from "@/components/molecule-canvas";
 import { Specimen } from "@/components/specimen";
 import { StoryList } from "@/components/story-card";
 import { filterHref, formatDay, groupByDay, parseFilters, REGIONS, speechText, TOPICS, type Filters, type Region, type Story, type Topic } from "@/lib/news";
-import { MOLECULE_OF } from "@/lib/molecules";
+import { figureOf, type Figure } from "@/lib/figures";
 import { homeStories, listStories } from "@/lib/stories";
 
 const LEAD = "Tóm tắt tin dược Việt Nam và thế giới mỗi ngày, luôn kèm nguồn gốc.";
 
-function Stage({ id, title, stories, href }: { id: keyof typeof MOLECULE_OF; title: string; stories: Story[]; href?: string }) {
-  const index = MOLECULE_OF[id];
+function Stage({ id, figure, title, stories, href }: { id: "top" | Region; figure: Figure; title: string; stories: Story[]; href?: string }) {
   return (
-    <section className="stage" data-molecule={index} aria-labelledby={id}>
+    <section className="stage" data-figure={figure} aria-labelledby={id}>
       <header className="stage-head">
-        <Specimen index={index} />
+        <Specimen figure={figure} />
         <div className="row between">
           <h2 id={id}>{title}</h2>
           {stories.length > 0 && <Listen texts={stories.map(speechText)} label={`Nghe ${stories.length} tin`} />}
@@ -29,17 +28,18 @@ function Stage({ id, title, stories, href }: { id: keyof typeof MOLECULE_OF; tit
 
 async function Stages() {
   const { top, vietnam, world } = await homeStories();
+  const figures: Figure[] = [];
+  for (const [first] of [top, vietnam, world]) figures.push(first ? figureOf(first, figures.at(-1)) : "aspirin");
   return (
     <>
-      <Stage id="top" title="Nổi bật" stories={top} />
-      <Stage id="vietnam" title={REGIONS.vietnam} stories={vietnam} href={filterHref({ region: "vietnam" })} />
-      <Stage id="world" title={REGIONS.world} stories={world} href={filterHref({ region: "world" })} />
+      <Stage id="top" figure={figures[0]} title="Nổi bật" stories={top} />
+      <Stage id="vietnam" figure={figures[1]} title={REGIONS.vietnam} stories={vietnam} href={filterHref({ region: "vietnam" })} />
+      <Stage id="world" figure={figures[2]} title={REGIONS.world} stories={world} href={filterHref({ region: "world" })} />
     </>
   );
 }
 
-async function Results({ f, filtered }: { f: Filters; filtered: boolean }) {
-  const { stories, hasNext } = await listStories(f);
+function Results({ f, filtered, stories, hasNext }: { f: Filters; filtered: boolean; stories: Story[]; hasNext: boolean }) {
   return (
     <>
       {stories.length === 0 && (
@@ -76,10 +76,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const f = parseFilters(await searchParams);
   const filtered = Boolean(f.region || f.topic || f.q);
   const home = !filtered && f.page === 1;
+  const results = home ? undefined : await listStories(f);
 
   return (
-    <main className={home ? "home" : "home stage"} data-molecule={home ? undefined : MOLECULE_OF[f.region ?? "top"]}>
-      <MoleculeCanvas corner={!home} />
+    <main className={home ? "home" : "home stage"} data-figure={results && (results.stories.length ? figureOf(results.stories[0]) : "aspirin")}>
+      <MoleculeCanvas corner={Boolean(results)} />
       <div className={home ? "hero" : "hero small-hero"}>
       <h1>{home ? "Tin ngành dược".split(" ").map((w, i) => <span key={i} style={{ "--i": i } as CSSProperties}>{w} </span>) : "Tin ngành dược"}</h1>
       {home && <p className="lead">{LEAD}</p>}
@@ -110,7 +111,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </nav>
       </details>
       </div>
-      {home ? <Stages /> : <Results f={f} filtered={filtered} />}
+      {results ? <Results f={f} filtered={filtered} {...results} /> : <Stages />}
     </main>
   );
 }

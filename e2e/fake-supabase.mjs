@@ -13,6 +13,7 @@ const seed = () => [
   story("p3", "vietnam", "gmp_quality", 2, "Tin mẫu Việt Nam về chất lượng"),
   story("p4", "world", "approval", 2, "Tin mẫu thế giới về phê duyệt"),
   story("p6", "vietnam", "recall_safety", 2, "Tin mẫu thu hồi một lô thuốc"),
+  story("p7", "world", "other", 3, "Tin mẫu về nguyên liệu nhập khẩu"),
   story("p5", "world", "research", 3, "Tin mẫu thế giới về nghiên cứu"),
   ...[1, 2, 3, 4].map((n) => story(`d${n}`, "world", "business", 2, `Tin nháp số ${n} với tiêu đề khá dài để thử xuống dòng`, "draft", "2026-12-21")),
 ];

@@ -4,13 +4,15 @@ import {
   PointsMaterial, Quaternion, Scene, SphereGeometry, Vector3, WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import type { Figure } from "@/lib/figures";
+import { createMedicine } from "./medicine";
 import { MOLECULE_DATA, type Atom } from "./molecule-data";
 
 const RADIUS: Record<Atom[0], number> = { C: 0.42, H: 0.24, O: 0.44, N: 0.44, S: 0.56 };
 /** bg phải trùng --bg trong globals.css. */
 const PALETTE = {
-  dark: { C: "#e08a1e", H: "#e2f3ec", O: "#ff5f56", N: "#8f9dff", S: "#fff07a", bond: "#6fa39a", dust: "#f4c27a", bg: "#0a2826" },
-  light: { C: "#0c7f6c", H: "#ffffff", O: "#e5484d", N: "#5746d9", S: "#e8a100", bond: "#9fb4c0", dust: "#0c7f6c", bg: "#eef3f4" },
+  dark: { C: "#e08a1e", H: "#e2f3ec", O: "#ff5f56", N: "#8f9dff", S: "#fff07a", bond: "#6fa39a", dust: "#f4c27a", bg: "#0a2826", shell: "#e08a1e", pill: "#e6b877", score: "#7a4a12", label: "#d3ded8", glass: "#e08a1e" },
+  light: { C: "#0c7f6c", H: "#ffffff", O: "#e5484d", N: "#5746d9", S: "#e8a100", bond: "#9fb4c0", dust: "#0c7f6c", bg: "#eef3f4", shell: "#0c7f6c", pill: "#a3d3c9", score: "#0c7f6c", label: "#ffffff", glass: "#7fb8c4" },
 };
 const BOND = 0.11;
 const HALO = 3.2;
@@ -22,9 +24,12 @@ const UP = new Vector3(0, 1, 0);
 const fract = (n: number) => n - Math.floor(n);
 const noise = (i: number, k: number) => fract(Math.sin(i * 127.1 + k * 311.7) * 43758.5453) * 2 - 1;
 
+type Shape = { bonds: [number, number][]; el: Atom[0][]; size: number[]; pos: Vector3[]; glow: number };
+
 /** Nguyên tử thừa của phân tử nhỏ hơn thì ẩn (cỡ 0) ở quanh rìa để bay vào khi đổi hình. */
-const MOLS = MOLECULE_DATA.map(({ atoms, bonds }) => ({
+const [aspirin, artemisinin, penicillin] = MOLECULE_DATA.map(({ atoms, bonds }): Shape => ({
   bonds,
+  glow: 1,
   el: Array.from({ length: ATOMS }, (_, i) => atoms[i]?.[0] ?? "H"),
   size: Array.from({ length: ATOMS }, (_, i) => (atoms[i] ? RADIUS[atoms[i][0]] : 0)),
   pos: Array.from({ length: ATOMS }, (_, i) =>
@@ -84,8 +89,15 @@ export function startScene(host: HTMLElement): () => void {
   const glow = glowTexture();
   const halo = cloud(ATOMS, HALO, glow);
   const dust = cloud(DUST, 0.16, glow);
+  const medicine = createMedicine();
+  const beads = medicine.beads(ATOMS);
+  const filled = (kind: keyof typeof beads): Shape => ({
+    bonds: [], glow: 0, pos: beads[kind].pos, size: Array(ATOMS).fill(beads[kind].size),
+    el: Array.from({ length: ATOMS }, (_, i) => (kind === "vial" || i % 3 ? "H" : "C")),
+  });
+  const shapes: Record<Figure, Shape> = { aspirin, artemisinin, penicillin, capsule: filled("capsule"), tablet: filled("tablet"), vial: filled("vial") };
   const body = new Group();
-  body.add(atoms, bonds, halo);
+  body.add(atoms, bonds, halo, ...Object.values(medicine.groups));
   scene.add(body, dust);
   const dustPos = dust.geometry.getAttribute("position");
   for (let i = 0; i < DUST; i++) dustPos.setXYZ(i, noise(i, 7) * 16, noise(i, 8) * 10, noise(i, 9) * 8 - 2);
@@ -99,6 +111,7 @@ export function startScene(host: HTMLElement): () => void {
     const p = PALETTE[dark ? "dark" : "light"];
     for (const e of Object.keys(colors) as Atom[0][]) colors[e].set(p[e]);
     bondMat.color.set(p.bond);
+    medicine.paint(p);
     renderer.setClearColor(p.bg, 1);
     scene.environmentIntensity = dark ? 0.55 : 1;
     rim.color.set(dark ? "#3fd6c0" : "#7a6bff");
@@ -116,15 +129,26 @@ export function startScene(host: HTMLElement): () => void {
     wake();
   }
 
-  // Cuộn trang quyết định phân tử nào đang hiện: 0..2, phần lẻ là đang đổi hình.
+  // Cuộn trang quyết định hình nào đang hiện: vị trí trong `order`, phần lẻ là đang đổi hình.
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const stages = document.getElementsByClassName("stage") as HTMLCollectionOf<HTMLElement>;
+  const figure = (e?: HTMLElement) => (e?.dataset.figure ?? "aspirin") as Figure;
+  let now = 0;
+  let order: Figure[] = [];
+  let entry = 0; // 1 khi vừa chuyển trang: order[0] là hình cũ, để đổi hình mượt sang trang mới
   function target() {
-    let m = Number(stages[0]?.dataset.molecule ?? 0);
+    const next = stages.length ? Array.from(stages, figure) : [figure()];
+    if (next.join() !== order.slice(entry).join()) {
+      const old = order[Math.round(now)];
+      entry = old ? 1 : 0;
+      order = old ? [old, ...next] : next;
+      now = 0;
+    }
+    let m = entry;
     for (let i = 1; i < stages.length; i++) {
       const top = stages[i].getBoundingClientRect().top / innerHeight;
       const t = MathUtils.smoothstep(1 - top, 0.05, 0.75);
-      m = MathUtils.lerp(m, Number(stages[i].dataset.molecule), calm.matches ? Math.round(t) : t);
+      m = MathUtils.lerp(m, entry + i, calm.matches ? Math.round(t) : t);
     }
     return m;
   }
@@ -138,10 +162,16 @@ export function startScene(host: HTMLElement): () => void {
   const tint = new Color();
 
   function shape(m: number) {
-    const from = Math.min(Math.floor(m), MOLS.length - 2);
-    const a = MOLS[from];
-    const b = MOLS[from + 1];
-    const t = m - from;
+    const from = Math.floor(m);
+    const [figA, figB] = [order[from], order[Math.min(from + 1, order.length - 1)]];
+    const [a, b] = [shapes[figA], shapes[figB]];
+    // Hai mục liền nhau cùng hình thì giữ nguyên.
+    const t = figA === figB ? 0 : m - from;
+    for (const [name, group] of Object.entries(medicine.groups)) {
+      const k = MathUtils.smoothstep(name === figA ? 1 - t : name === figB ? t : 0, 0.45, 0.95);
+      group.visible = k > 0.001;
+      group.scale.setScalar(k);
+    }
     const haloPos = halo.geometry.getAttribute("position");
     const haloColor = halo.geometry.getAttribute("color");
     for (let i = 0; i < ATOMS; i++) {
@@ -151,10 +181,10 @@ export function startScene(host: HTMLElement): () => void {
       atoms.setMatrixAt(i, mat.compose(at[i], quat.identity(), scale.setScalar(r)));
       atoms.setColorAt(i, tint.lerpColors(colors[a.el[i]], colors[b.el[i]], ti));
       haloPos.setXYZ(i, at[i].x, at[i].y, at[i].z);
-      const g = r / 0.45;
+      const g = (r / 0.45) * MathUtils.lerp(a.glow, b.glow, ti);
       haloColor.setXYZ(i, tint.r * g, tint.g * g, tint.b * g);
     }
-    const link = (mol: typeof a, offset: number, strength: number) => {
+    const link = (mol: Shape, offset: number, strength: number) => {
       for (let i = 0; i < BONDS; i++) {
         const pair = mol.bonds[i];
         const r = pair ? BOND * MathUtils.clamp(strength, 0, 1) : 0;
@@ -209,14 +239,15 @@ export function startScene(host: HTMLElement): () => void {
   let frame = 0;
   let last = 0;
   let spin = 0;
-  let now = target();
+  now = target();
   function draw(time: number) {
     frame = 0;
     const dt = Math.min((time - last) / 1000, 0.05);
     last = time;
     const still = calm.matches;
     place(still || (host.dataset.corner !== undefined && Math.abs(body.scale.x - goal.scale) < 0.01) ? 1 : 1 - Math.exp(-6 * dt));
-    now = still ? target() : MathUtils.damp(now, target(), 7, dt);
+    const goalNow = target(); // có thể đặt lại now khi vừa chuyển trang
+    now = still ? goalNow : MathUtils.damp(now, goalNow, 7, dt);
     if (!still) {
       spin += dt * 0.22;
       body.rotation.x = MathUtils.damp(body.rotation.x, 0.25 + pointer.y * 0.35, 4, dt);
@@ -224,7 +255,7 @@ export function startScene(host: HTMLElement): () => void {
       dust.rotation.y = spin * 0.12;
       dust.position.y = MathUtils.damp(dust.position.y, (scrollY / innerHeight) * 0.5 % 4, 4, dt);
     }
-    body.rotation.y = Math.sin(spin) * 0.75 + now * 1.6 + (still ? 0 : pointer.x * 0.4);
+    body.rotation.y = Math.sin(spin) * 0.6 + now * Math.PI * 2 + (still ? 0 : pointer.x * 0.4);
     shape(now);
     renderer.render(scene, camera);
     if (!still) wake();
@@ -256,6 +287,7 @@ export function startScene(host: HTMLElement): () => void {
     removeEventListener("scroll", wake);
     removeEventListener("pointermove", onPointer);
     document.removeEventListener("visibilitychange", onVisible);
+    medicine.dispose();
     atoms.dispose();
     bonds.dispose();
     for (const d of [ball, stick, atomMat, bondMat, glow, env, halo.geometry, halo.material, dust.geometry, dust.material]) d.dispose();

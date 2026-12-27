@@ -46,8 +46,9 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 
 ## Giao diện 3D
 
-- `components/molecule-scene.ts` vẽ bằng Three.js; `molecule-data.ts` là tọa độ 3D của aspirin (Nổi bật), artemisinin (Việt Nam) và penicillin G (Thế giới).
-- Phần tử có class `stage` và `data-molecule` quyết định phân tử nào hiện khi cuộn tới.
+- `components/molecule-scene.ts` vẽ bằng Three.js; `molecule-data.ts` là tọa độ 3D của aspirin, artemisinin và penicillin G; `medicine.ts` dựng viên nang, viên nén và lọ thuốc tiêm.
+- `figureOf` trong `lib/figures.ts` chọn hình: tin nói về hoạt chất, nguyên liệu thì dùng phân tử; nói về thuốc thì dùng hình thuốc.
+- Phần tử có class `stage` và `data-figure` quyết định hình nào hiện khi cuộn tới.
 - Three.js tải sau phần chữ. Tab ẩn thì dừng vẽ; máy bật "giảm chuyển động" thấy hình tĩnh; máy không có WebGL chỉ thấy nền trơn.
 - Sáng/tối theo máy, đổi bằng nút trên đầu trang.
 

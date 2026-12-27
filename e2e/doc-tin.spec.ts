@@ -12,12 +12,28 @@ test("trang chủ có đủ ba mục và phân tử 3D", async ({ page }) => {
   expect(await page.request.get("/tin/tin-khong-co").then((r) => r.status())).toBe(404);
   await expectNoSideways(page);
   await expectTall(page);
+  // Chuyển trang khi hình đang chuyển động: nền 3D vẫn chạy tiếp, không lỗi.
+  await page.getByRole("navigation", { name: "Khu vực" }).getByRole("link", { name: "Thế giới" }).click();
+  await expect(page).toHaveURL(/khu_vuc=world/);
+  await expect(page.locator(".stage")).toHaveCount(1);
+  await sceneReady(page);
+  await page.waitForTimeout(1000);
   expect(errors).toEqual([]);
 });
 
 test("tin đầu tiên ló ra ngay màn hình đầu", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".lead-story h3").first()).toBeInViewport({ ratio: 0.5 });
+});
+
+test("hình 3D theo nội dung tin", async ({ page }) => {
+  await page.goto("/tin/tin-p6");
+  await expect(page.locator(".stage")).toHaveAttribute("data-figure", "tablet");
+  await expect(page.locator(".specimen")).toHaveText("Viên nén");
+  await sceneReady(page);
+  await page.goto("/tin/tin-p7");
+  await expect(page.locator(".stage")).toHaveAttribute("data-figure", "penicillin");
+  await expect(page.locator(".specimen")).toContainText("Penicillin G");
 });
 
 test("tin thu hồi có nhãn cảnh báo", async ({ page }) => {
