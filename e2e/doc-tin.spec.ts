@@ -65,16 +65,22 @@ test("đổi sáng tối và nhớ lựa chọn", async ({ page }) => {
 });
 
 test("bật giảm chuyển động thì phân tử đứng yên", async ({ page }) => {
+  // Đếm số lần vẽ thay vì so ảnh: ảnh chụp quá chậm trên máy không có card đồ họa.
+  await page.addInitScript(() => {
+    const gl = WebGL2RenderingContext.prototype;
+    const clear = gl.clear;
+    gl.clear = function (mask) { (window as unknown as { draws: number }).draws = ((window as unknown as { draws?: number }).draws ?? 0) + 1; clear.call(this, mask); };
+  });
+  const draws = () => page.evaluate(() => (window as unknown as { draws?: number }).draws ?? 0);
+  const drawsDuring = async (ms: number) => {
+    const before = await draws();
+    await page.waitForTimeout(ms);
+    return (await draws()) - before;
+  };
   await page.goto("/");
   await sceneReady(page);
-  await page.evaluate(() => document.fonts.ready);
-  const still = async () => {
-    const before = await page.screenshot();
-    await page.waitForTimeout(700);
-    return before.equals(await page.screenshot());
-  };
-  // Máy chậm có thể vẽ khung đầu trễ; hình đang chuyển động thì không bao giờ đạt.
-  await expect.poll(still).toBe(true);
+  expect(await draws()).toBeGreaterThan(0);
+  await expect.poll(() => drawsDuring(700)).toBe(0);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await expect.poll(still, "bật chuyển động thì phải chuyển động").toBe(false);
+  await expect.poll(() => drawsDuring(700), "bật chuyển động thì phải chuyển động").toBeGreaterThan(1);
 });
