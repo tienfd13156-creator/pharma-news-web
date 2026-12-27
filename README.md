@@ -16,6 +16,10 @@ npm run dev
 
 Kiểm tra: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
+Phép thử giao diện: `npx playwright install chromium` (lần đầu), rồi `npm run test:e2e`. Chúng chạy trên Supabase giả trong `e2e/fake-supabase.mjs`, không chạm vào dữ liệu thật.
+
+GitHub tự chạy tất cả mỗi khi đẩy code (`.github/workflows/kiem-tra.yml`). Khi lỗi, tải ảnh chụp ở mục Artifacts của lần chạy. Vercel vẫn deploy song song, không chờ kết quả này.
+
 ## Bật trang duyệt tin
 
 1. Quyền duyệt tin (`supabase/migrations/20261227090000_admin_review.sql`) đã được thêm vào project `pharma-news` ngày 27/12/2026, không cần chạy lại.

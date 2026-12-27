@@ -1,0 +1,89 @@
+import { expect, test, type Page } from "@playwright/test";
+import { expectNoSideways } from "./helpers";
+
+// Các phép thử này sửa dữ liệu chung nên chạy lần lượt.
+test.describe.configure({ mode: "serial" });
+
+async function login(page: Page, email: string) {
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Mật khẩu").fill("mat-khau-gia");
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+}
+
+test("tài khoản không có quyền thì không vào được", async ({ page }) => {
+  await login(page, "khach@example.com");
+  await expect(page.getByText("chưa được cấp quyền duyệt tin")).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/login/);
+});
+
+test.describe("người duyệt", () => {
+  test.beforeEach(async ({ page, request }) => {
+    await request.post("http://127.0.0.1:54999/reset");
+    await login(page, "admin@example.com");
+    await expect(page.locator("article")).toHaveCount(4);
+  });
+
+  test("người đọc không thấy tin nháp", async ({ page }) => {
+    await page.goto("/?q=Tin nháp số");
+    await expect(page.getByText("Không có tin nào khớp.")).toBeVisible();
+  });
+
+  test("đọc và sửa tin không bị che chữ", async ({ page }) => {
+    await expectNoSideways(page);
+    await page.locator(".edit summary").first().click();
+    const hidden = () => page.locator(".edit[open] textarea").evaluateAll((l) => l.filter((t) => t.scrollHeight > t.clientHeight + 1).length);
+    expect(await hidden()).toBe(0);
+    // Trình duyệt cũ chưa hỗ trợ field-sizing.
+    await page.addStyleTag({ content: "textarea { field-sizing: fixed !important; }" });
+    expect(await hidden()).toBe(0);
+    await expectNoSideways(page);
+  });
+
+  test("lưu lỗi thì giữ phần đang sửa, lưu lại được", async ({ page }) => {
+    const card = page.locator("article").first();
+    await card.locator(".edit summary").click();
+    const title = card.locator("[name=title]");
+    await title.fill("GÂY LỖI");
+    await card.getByRole("button", { name: "Lưu thay đổi" }).click();
+    await expect(card.getByText("Chưa lưu được")).toBeVisible();
+    await expect(title).toHaveValue("GÂY LỖI");
+    await title.fill("Tiêu đề đã sửa");
+    await card.getByRole("button", { name: "Lưu thay đổi" }).click();
+    await expect(card.getByRole("heading", { level: 2 })).toHaveText("Tiêu đề đã sửa");
+  });
+
+  test("đăng một tin thì lên trang chủ ngay", async ({ page }) => {
+    const card = page.locator("article").first();
+    const title = await card.getByRole("heading", { level: 2 }).innerText();
+    await page.goto("/?chu_de=business");
+    await page.goto("/admin");
+    await card.getByRole("button", { name: "Đăng tin" }).click();
+    await expect(page.locator("article")).toHaveCount(3);
+    await page.goto("/?chu_de=business");
+    await expect(page.getByRole("link", { name: title })).toBeVisible();
+  });
+
+  test("chọn nhiều tin để bỏ qua và đăng cùng lúc", async ({ page }) => {
+    const bar = page.locator(".bulk");
+    await expect(bar.getByRole("button", { name: "Đăng", exact: true })).toBeDisabled();
+    await page.getByLabel("Chọn tin này").first().check();
+    await bar.getByRole("button", { name: "Bỏ qua" }).click();
+    await expect(bar.getByText("Đã bỏ qua 1 tin.")).toBeVisible();
+    await expect(page.locator("article")).toHaveCount(3);
+    await bar.getByRole("button", { name: "Chọn tất cả" }).click();
+    await bar.getByRole("button", { name: "Đăng 3 tin" }).click();
+    await expect(page.locator("article")).toHaveCount(0);
+  });
+
+  test("không đăng hàng loạt tin đang sửa dở", async ({ page }) => {
+    const card = page.locator("article").first();
+    await card.getByLabel("Chọn tin này").check();
+    await card.locator(".edit summary").click();
+    await card.locator("[name=title]").fill("Đang sửa dở");
+    await page.locator(".bulk").getByRole("button", { name: "Đăng 1 tin" }).click();
+    await expect(page.getByText("1 tin đã chọn đang sửa dở")).toBeVisible();
+    await expect(page.locator("article")).toHaveCount(4);
+  });
+});

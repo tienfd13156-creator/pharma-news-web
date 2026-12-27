@@ -1,0 +1,69 @@
+// Supabase giả cho phép thử: chỉ trả lời đúng những câu mà web hỏi, dữ liệu nằm trong bộ nhớ.
+import http from "node:http";
+
+export const LONG = "Đây là đoạn tóm tắt dài dùng để kiểm tra chữ không bị che trên màn hình nhỏ. ".repeat(6).trim();
+const story = (id, region, topic, priority, title, status = "published", day = "2026-12-20") => ({
+  id, slug: `tin-${id}`, title, summary: `${title}. ${LONG}`, why_it_matters: LONG, region, topic, priority, status,
+  organizations: ["Tổ chức mẫu"], news_date: day, published_at: null, created_at: `${day}T01:00:00Z`,
+  articles: [{ id: `a-${id}`, title: "Bài nguồn mẫu", url: `https://example.com/${id}`, published_on: day, sources: { name: "Báo mẫu", domain: "example.com" } }],
+});
+const seed = () => [
+  story("p1", "vietnam", "regulatory", 1, "Tin mẫu nổi bật"),
+  story("p2", "vietnam", "supply_chain", 2, "Tin mẫu Việt Nam về nguồn cung"),
+  story("p3", "vietnam", "gmp_quality", 2, "Tin mẫu Việt Nam về chất lượng"),
+  story("p4", "world", "approval", 2, "Tin mẫu thế giới về phê duyệt"),
+  story("p5", "world", "research", 3, "Tin mẫu thế giới về nghiên cứu"),
+  ...[1, 2, 3, 4].map((n) => story(`d${n}`, "world", "business", 2, `Tin nháp số ${n} với tiêu đề khá dài để thử xuống dòng`, "draft", "2026-12-21")),
+];
+let stories = seed();
+
+const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+const user = (email) => ({
+  id: "u1", aud: "authenticated", role: "authenticated", email, user_metadata: {}, created_at: "2026-01-01T00:00:00Z",
+  app_metadata: email.startsWith("admin") ? { role: "admin" } : {},
+});
+
+http.createServer(async (req, res) => {
+  const { pathname, searchParams: p } = new URL(req.url, "http://localhost");
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  const send = (data, { status = 200, total } = {}) => {
+    res.writeHead(status, { "content-type": "application/json", ...(total === undefined ? {} : { "content-range": `0-49/${total}` }) });
+    res.end(JSON.stringify(data));
+  };
+
+  if (pathname === "/reset") { stories = seed(); return send({}); }
+  if (pathname === "/auth/v1/token") {
+    const u = user(JSON.parse(body).email);
+    const exp = Math.floor(Date.now() / 1000) + 3600;
+    const token = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ ...u, sub: u.id, exp, session_id: "s" })}.${b64("gia")}`;
+    return send({ access_token: token, token_type: "bearer", expires_in: 3600, expires_at: exp, refresh_token: "r", user: u });
+  }
+  if (pathname === "/auth/v1/user") return send(user("admin@example.com"));
+  if (pathname === "/auth/v1/logout") return send({});
+  if (pathname === "/rest/v1/runs") return send({ started_at: "2026-12-21T01:00:00Z", status: "success", stories_added: 4, duplicates_skipped: 0 });
+  if (pathname !== "/rest/v1/stories") return send({ message: `Chưa giả lập ${pathname}` }, { status: 404 });
+
+  const match = (s) => ["id", "slug", "region", "topic", "priority", "status"].every((key) => {
+    const f = p.get(key);
+    if (!f) return true;
+    return f.startsWith("in.") ? f.slice(4, -1).split(",").includes(String(s[key])) : f === `eq.${s[key]}`;
+  });
+  let rows = stories.filter(match);
+
+  if (req.method === "PATCH") {
+    const change = JSON.parse(body);
+    if (change.title === "GÂY LỖI") return send({ message: "lỗi giả" }, { status: 500 });
+    rows.forEach((s) => Object.assign(s, change));
+    return send(rows.map(({ id }) => ({ id })));
+  }
+
+  const word = p.get("or")?.match(/ilike\.%(.*?)%/)?.[1].toLowerCase();
+  if (word) rows = rows.filter((s) => `${s.title} ${s.summary}`.toLowerCase().includes(word));
+  rows.sort((a, b) => b.news_date.localeCompare(a.news_date) || a.priority - b.priority);
+  const total = rows.length;
+  const from = Number(p.get("offset") ?? 0);
+  rows = rows.slice(from, from + Number(p.get("limit") ?? 1000));
+  if (req.headers.accept?.includes("pgrst.object")) return send(rows[0] ?? null);
+  send(rows, { total });
+}).listen(54999, "127.0.0.1");
