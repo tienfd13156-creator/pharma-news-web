@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState, type SubmitEvent } from "react";
 import { REGIONS, TOPICS, type Status, type Story } from "@/lib/news";
+import { useReport } from "./bulk";
 import { saveStory, type FormState } from "./actions";
 
 const MOVES: Record<Status, [Status, string][]> = {
@@ -17,10 +18,12 @@ const options = (o: Record<string, string>) =>
 const rows = (text: string) => Math.ceil(text.length / 32) + 1;
 
 export function ReviewForm({ story }: { story: Story }) {
+  const report = useReport();
   const [dirty, setDirty] = useState(false);
   const [state, action, pending] = useActionState(async (prev: FormState, data: FormData) => {
     const result = await saveStory(prev, data);
     if (result.ok) setDirty(false);
+    if (result.move) report(result);
     return result;
   }, {});
 
@@ -34,6 +37,7 @@ export function ReviewForm({ story }: { story: Story }) {
   return (
     <form onSubmit={submit} onChange={() => setDirty(true)} data-dirty={dirty || undefined} className="form">
       <input type="hidden" name="id" value={story.id} />
+      <input type="hidden" name="from" value={story.status} />
       <details className="edit">
         <summary>Sửa nội dung và phân loại</summary>
         <div className="form">

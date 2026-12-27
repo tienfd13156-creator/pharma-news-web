@@ -3,10 +3,12 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, sessionClient } from "@/lib/admin";
-import { isRegion, isStatus, isTopic } from "@/lib/news";
+import { isRegion, isStatus, isTopic, STATUSES, type Status } from "@/lib/news";
 import { STORIES_TAG } from "@/lib/stories";
 
-export type FormState = { error?: string; ok?: string };
+/** Một lần đổi trạng thái, đủ để làm ngược lại. */
+export type Move = { ids: string[]; from: Status; to: Status };
+export type FormState = { error?: string; ok?: string; move?: Move };
 
 const text = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 
@@ -50,7 +52,9 @@ export async function saveStory(_: FormState, form: FormData): Promise<FormState
   }
   updateTag(STORIES_TAG);
   refresh();
-  return { ok: "Đã lưu." };
+  const from = text(form, "from");
+  if (!isStatus(from) || from === status) return { ok: "Đã lưu." };
+  return { ok: `Đã chuyển 1 tin sang ${STATUSES[status]}.`, move: { ids: [data[0].id], from, to: status } };
 }
 
 /** Duyệt nhiều tin nháp một lần. Chỉ đổi trạng thái, và chỉ với tin còn là nháp. */
@@ -70,5 +74,23 @@ export async function moveDrafts(_: FormState, form: FormData): Promise<FormStat
   updateTag(STORIES_TAG);
   refresh();
   const missed = ids.length - data.length;
-  return { ok: `${status === "published" ? "Đã đăng" : "Đã bỏ qua"} ${data.length} tin.${missed ? ` ${missed} tin không còn là nháp nên giữ nguyên.` : ""}` };
+  return {
+    move: { ids: data.map((d) => d.id), from: "draft", to: status },
+    ok: `${status === "published" ? "Đã đăng" : "Đã bỏ qua"} ${data.length} tin.${missed ? ` ${missed} tin không còn là nháp nên giữ nguyên.` : ""}`,
+  };
+}
+
+/** Trả các tin về trạng thái trước đó. Tin đã bị đổi tiếp ở nơi khác thì giữ nguyên. */
+export async function undoMove({ ids, from, to }: Move): Promise<FormState> {
+  const supabase = await requireAdmin();
+  if (!Array.isArray(ids) || !ids.length || !isStatus(from) || !isStatus(to)) return { error: "Thao tác không hợp lệ." };
+  const { data, error } = await supabase
+    .from("stories").update({ status: from }).in("id", ids.map(String)).eq("status", to).select("id");
+  if (error || !data.length) {
+    console.error("undoMove", error?.message ?? "0 rows");
+    return { error: "Chưa hoàn tác được. Hãy tải lại trang rồi thử lại." };
+  }
+  updateTag(STORIES_TAG);
+  refresh();
+  return { ok: `Đã hoàn tác, ${data.length} tin về lại ${STATUSES[from]}.` };
 }

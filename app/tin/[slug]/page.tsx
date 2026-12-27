@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Listen } from "@/components/listen";
+import { MoleculeCanvas } from "@/components/molecule-canvas";
+import { Specimen } from "@/components/specimen";
 import { StoryMeta } from "@/components/story-card";
+import { MOLECULE_OF } from "@/lib/molecules";
 import { formatDay, speechText, storyDay } from "@/lib/news";
 import { getStory } from "@/lib/stories";
 
@@ -24,24 +27,30 @@ export async function generateMetadata({ params }: PageProps<"/tin/[slug]">): Pr
 
 export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
   const s = await load(params);
+  const index = MOLECULE_OF[s.region];
   return (
-    <main className="story">
-      <Link href="/">Tất cả tin</Link>
+    <main className="home stage story" data-molecule={index}>
+      <MoleculeCanvas corner />
+      <div className="story-top">
+        <Link className="back" href="/">Tất cả tin</Link>
+        <Specimen index={index} />
+      </div>
       <article>
-        <StoryMeta story={s} />
         <h1>{s.title}</h1>
-        <p className="muted">{formatDay(storyDay(s))}</p>
+        <StoryMeta story={s} day={formatDay(storyDay(s))} />
+        <section className="card why">
+          <h2>Vì sao quan trọng</h2>
+          <p>{s.why_it_matters}</p>
+        </section>
         <Listen texts={[speechText(s)]} label="Nghe tin này" />
         <p className="lead">{s.summary}</p>
-        <h2>Vì sao quan trọng</h2>
-        <p>{s.why_it_matters}</p>
         {s.organizations.length > 0 && (<><h2>Đơn vị liên quan</h2><p>{s.organizations.join(", ")}</p></>)}
         <h2>Nguồn gốc</h2>
-        <ul className="sources">
+        <ul className="card list sources">
           {s.articles.map((a) => (
             <li key={a.id}>
               <a href={a.url} target="_blank" rel="noopener noreferrer">{a.title}</a>
-              <span className="muted small"> {a.sources?.name}{a.published_on && `, ${a.published_on.split("-").reverse().join("/")}`}</span>
+              <span className="muted small">{a.sources?.name}{a.published_on && `, ${a.published_on.split("-").reverse().join("/")}`}</span>
             </li>
           ))}
         </ul>

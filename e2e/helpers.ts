@@ -13,3 +13,10 @@ export async function expectNoSideways(page: Page) {
   ]);
   expect(bad, "phần tử phải kéo ngang").toEqual([]);
 }
+
+/** Nút và liên kết đứng riêng phải cao ít nhất 44px. Dùng offsetHeight vì hiệu ứng nghiêng khi cuộn làm khung đo nhỏ lại. */
+export async function expectTall(page: Page) {
+  const low = await page.locator(".site a, .button, .tabs a, summary, .back, .toggle").evaluateAll((list) =>
+    list.filter((e) => e.getClientRects().length && (e as HTMLElement).offsetHeight < 44).map((e) => e.textContent));
+  expect(low, "nút thấp hơn 44px").toEqual([]);
+}

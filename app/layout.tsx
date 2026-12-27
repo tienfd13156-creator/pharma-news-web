@@ -20,8 +20,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="vi" className={font.variable} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
       <body>
+        <a className="skip button" href="#noi-dung">Tới nội dung</a>
         <header className="site"><Link href="/">Pharma News</Link><ThemeToggle /></header>
-        {children}
+        <div id="noi-dung" tabIndex={-1}>{children}</div>
       </body>
     </html>
   );

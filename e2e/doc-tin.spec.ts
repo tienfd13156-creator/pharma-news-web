@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoSideways, sceneReady } from "./helpers";
+import { expectNoSideways, expectTall, sceneReady } from "./helpers";
 
 test("trang chủ có đủ ba mục và phân tử 3D", async ({ page }) => {
   const errors: string[] = [];
@@ -11,7 +11,26 @@ test("trang chủ có đủ ba mục và phân tử 3D", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Tin mẫu nổi bật" })).toHaveCount(1);
   expect(await page.request.get("/tin/tin-khong-co").then((r) => r.status())).toBe(404);
   await expectNoSideways(page);
+  await expectTall(page);
   expect(errors).toEqual([]);
+});
+
+test("tin đầu tiên ló ra ngay màn hình đầu", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".lead-story h3").first()).toBeInViewport({ ratio: 0.5 });
+});
+
+test("tin thu hồi có nhãn cảnh báo", async ({ page }) => {
+  await page.goto("/?chu_de=recall_safety");
+  await expect(page.locator("article .warn")).toHaveText("Thu hồi & an toàn");
+});
+
+test("bàn phím có lối tắt tới nội dung", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Tới nội dung" })).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#noi-dung")).toBeFocused();
 });
 
 test("bảng chủ đề hiện trọn 12 mục và tự đóng khi chọn", async ({ page }) => {
@@ -40,7 +59,9 @@ test("lọc khu vực, mở bài rồi quay lại", async ({ page }) => {
   await page.getByRole("link", { name: "Tin mẫu Việt Nam về nguồn cung" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tin mẫu Việt Nam về nguồn cung");
   await expect(page.getByRole("link", { name: "Bài nguồn mẫu" })).toHaveAttribute("href", "https://example.com/p2");
-  await expect(page.locator("canvas")).toHaveCount(0);
+  await sceneReady(page);
+  await expectNoSideways(page);
+  await expectTall(page);
   await page.goBack();
   await sceneReady(page);
 });
@@ -57,7 +78,7 @@ test("tìm kiếm", async ({ page }) => {
 test("đổi sáng tối và nhớ lựa chọn", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(6, 11, 17)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 40, 38)");
   await page.getByRole("button", { name: "Đổi giao diện" }).click();
   await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 243, 244)");
   await page.reload();

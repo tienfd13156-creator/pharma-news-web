@@ -9,10 +9,11 @@ import { MOLECULE_DATA, type Atom } from "./molecule-data";
 const RADIUS: Record<Atom[0], number> = { C: 0.42, H: 0.24, O: 0.44, N: 0.44, S: 0.56 };
 /** bg phải trùng --bg trong globals.css. */
 const PALETTE = {
-  dark: { C: "#19c79a", H: "#b9d8ff", O: "#ff5d6c", N: "#7a6bff", S: "#ffc247", bond: "#4a6f86", dust: "#4fe3c1", bg: "#060b11" },
+  dark: { C: "#e08a1e", H: "#e2f3ec", O: "#ff5f56", N: "#8f9dff", S: "#fff07a", bond: "#6fa39a", dust: "#f4c27a", bg: "#0a2826" },
   light: { C: "#0c7f6c", H: "#ffffff", O: "#e5484d", N: "#5746d9", S: "#e8a100", bond: "#9fb4c0", dust: "#0c7f6c", bg: "#eef3f4" },
 };
 const BOND = 0.11;
+const HALO = 3.2;
 const DUST = 260;
 const ATOMS = Math.max(...MOLECULE_DATA.map((m) => m.atoms.length));
 const BONDS = Math.max(...MOLECULE_DATA.map((m) => m.bonds.length));
@@ -69,7 +70,7 @@ export function startScene(host: HTMLElement): () => void {
   pmrem.dispose();
   const key = new DirectionalLight("#ffffff", 2);
   key.position.set(4, 6, 8);
-  const rim = new DirectionalLight("#7a6bff", 4);
+  const rim = new DirectionalLight();
   rim.position.set(-7, -3, -5);
   scene.add(key, rim);
 
@@ -81,7 +82,7 @@ export function startScene(host: HTMLElement): () => void {
   const bonds = new InstancedMesh(stick, bondMat, BONDS * 2);
   atoms.frustumCulled = bonds.frustumCulled = false;
   const glow = glowTexture();
-  const halo = cloud(ATOMS, 3.2, glow);
+  const halo = cloud(ATOMS, HALO, glow);
   const dust = cloud(DUST, 0.16, glow);
   const body = new Group();
   body.add(atoms, bonds, halo);
@@ -100,6 +101,7 @@ export function startScene(host: HTMLElement): () => void {
     bondMat.color.set(p.bond);
     renderer.setClearColor(p.bg, 1);
     scene.environmentIntensity = dark ? 0.55 : 1;
+    rim.color.set(dark ? "#3fd6c0" : "#7a6bff");
     rim.intensity = dark ? 5 : 1.5;
     halo.visible = dark;
     halo.material.blending = AdditiveBlending;
@@ -190,10 +192,11 @@ export function startScene(host: HTMLElement): () => void {
     const px = view / h;
     if (w >= 1000) Object.assign(goal, { x: view * camera.aspect * 0.25, y: 0, scale: Math.min(1.1, (w * px * 0.46) / 11) });
     else if (host.dataset.corner !== undefined) Object.assign(goal, { x: (w / 2 - 84) * px, y: (h / 2 - 118 + scrollY) * px, scale: (150 * px) / 11 });
-    else Object.assign(goal, { x: 0, y: view * 0.215, scale: Math.min(1, (w * px * 0.88) / 11) });
+    else Object.assign(goal, { x: 0, y: view * 0.285, scale: Math.min(1, (w * px * 0.66) / 11) });
     body.position.x = MathUtils.lerp(body.position.x, goal.x, amount);
     body.position.y = MathUtils.lerp(body.position.y, goal.y, amount);
     body.scale.setScalar(MathUtils.lerp(body.scale.x, goal.scale, amount));
+    halo.material.size = HALO * body.scale.x; // cỡ điểm không tự co theo nhóm
   }
 
   const pointer = { x: 0, y: 0 };

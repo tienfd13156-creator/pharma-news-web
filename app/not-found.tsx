@@ -5,7 +5,7 @@ export default function NotFound() {
     <main className="empty">
       <h1>Không tìm thấy tin</h1>
       <p>Tin có thể đã được gỡ hoặc đường dẫn không đúng.</p>
-      <Link href="/">Xem tất cả tin</Link>
+      <Link className="button" href="/">Xem tất cả tin</Link>
     </main>
   );
 }

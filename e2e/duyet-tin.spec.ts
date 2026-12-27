@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { expectNoSideways } from "./helpers";
+import { expectNoSideways, expectTall } from "./helpers";
 
 // Các phép thử này sửa dữ liệu chung nên chạy lần lượt.
 test.describe.configure({ mode: "serial" });
@@ -32,6 +32,12 @@ test.describe("người duyệt", () => {
 
   test("đọc và sửa tin không bị che chữ", async ({ page }) => {
     await expectNoSideways(page);
+    await expectTall(page);
+    const card = page.locator("article").first();
+    await expect(card.getByRole("link", { name: /Bài nguồn mẫu/ })).toBeHidden();
+    await card.getByText("Đọc đầy đủ và 1 nguồn").click();
+    await expect(card.getByRole("link", { name: /Bài nguồn mẫu/ })).toBeVisible();
+    await expect(card.locator(".teaser")).toBeHidden();
     await page.locator(".edit summary").first().click();
     const hidden = () => page.locator(".edit[open] textarea").evaluateAll((l) => l.filter((t) => t.scrollHeight > t.clientHeight + 1).length);
     expect(await hidden()).toBe(0);
@@ -63,6 +69,29 @@ test.describe("người duyệt", () => {
     await expect(page.locator("article")).toHaveCount(3);
     await page.goto("/?chu_de=business");
     await expect(page.getByRole("link", { name: title })).toBeVisible();
+  });
+
+  test("hoàn tác khi đăng nhầm một tin", async ({ page }) => {
+    const bar = page.locator(".bulk");
+    await page.getByLabel("Chọn tin này").first().check();
+    await page.locator("article").first().getByRole("button", { name: "Đăng tin" }).click();
+    await expect(bar.getByText("Đã chuyển 1 tin sang Đã đăng.")).toBeVisible();
+    await expect(bar.getByRole("button", { name: "Đăng", exact: true })).toBeDisabled();
+    await bar.getByRole("button", { name: "Hoàn tác" }).click();
+    await expect(page.locator("article")).toHaveCount(4);
+    await expect(bar.getByRole("button", { name: "Hoàn tác" })).toHaveCount(0);
+    await page.goto("/?chu_de=business");
+    await expect(page.getByText("Không có tin nào khớp.")).toBeVisible();
+  });
+
+  test("hoàn tác cả loạt kể cả khi đã hết tin nháp", async ({ page }) => {
+    const bar = page.locator(".bulk");
+    await bar.getByRole("button", { name: "Chọn tất cả" }).click();
+    await bar.getByRole("button", { name: "Đăng 4 tin" }).click();
+    await expect(page.locator("article")).toHaveCount(0);
+    await bar.getByRole("button", { name: "Hoàn tác" }).click();
+    await expect(page.locator("article")).toHaveCount(4);
+    await expect(bar.getByText("Đã hoàn tác, 4 tin về lại Nháp.")).toBeVisible();
   });
 
   test("chọn nhiều tin để bỏ qua và đăng cùng lúc", async ({ page }) => {

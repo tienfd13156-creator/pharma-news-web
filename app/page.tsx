@@ -2,24 +2,26 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Listen } from "@/components/listen";
 import { MoleculeCanvas } from "@/components/molecule-canvas";
-import { StoryCard } from "@/components/story-card";
+import { Specimen } from "@/components/specimen";
+import { StoryList } from "@/components/story-card";
 import { filterHref, formatDay, groupByDay, parseFilters, REGIONS, speechText, TOPICS, type Filters, type Region, type Story, type Topic } from "@/lib/news";
-import { MOLECULE_OF, MOLECULES } from "@/lib/molecules";
+import { MOLECULE_OF } from "@/lib/molecules";
 import { homeStories, listStories } from "@/lib/stories";
 
 const LEAD = "Tóm tắt tin dược Việt Nam và thế giới mỗi ngày, luôn kèm nguồn gốc.";
 
 function Stage({ id, title, stories, href }: { id: keyof typeof MOLECULE_OF; title: string; stories: Story[]; href?: string }) {
   const index = MOLECULE_OF[id];
-  const { name, formula } = MOLECULES[index];
   return (
     <section className="stage" data-molecule={index} aria-labelledby={id}>
       <header className="stage-head">
-        <p className="specimen">{name} <span>{formula.split(/(\d+)/).map((p, i) => (i % 2 ? <sub key={i}>{p}</sub> : p))}</span></p>
-        <h2 id={id}>{title}</h2>
-        {stories.length > 0 && <Listen texts={stories.map(speechText)} label={`Nghe ${stories.length} tin`} />}
+        <Specimen index={index} />
+        <div className="row between">
+          <h2 id={id}>{title}</h2>
+          {stories.length > 0 && <Listen texts={stories.map(speechText)} label={`Nghe ${stories.length} tin`} />}
+        </div>
       </header>
-      {stories.length ? stories.map((s) => <StoryCard key={s.id} story={s} showDay hideRegion={id !== "top"} />) : <p className="card muted">Chưa có tin nào được đăng.</p>}
+      {stories.length ? <StoryList stories={stories} showDay hideRegion={id !== "top"} /> : <p className="card muted">Chưa có tin nào được đăng.</p>}
       {href && stories.length > 0 && <Link className="button more" href={href}>Xem tất cả tin {title}</Link>}
     </section>
   );
@@ -43,27 +45,27 @@ async function Results({ f, filtered }: { f: Filters; filtered: boolean }) {
       {stories.length === 0 && (
         <div className="empty">
           {filtered || f.page > 1 ? (
-            <><p>Không có tin nào khớp.</p><Link href="/">Xem tất cả tin</Link></>
+            <><p>Không có tin nào khớp.</p><Link className="button" href="/">Xem tất cả tin</Link></>
           ) : (
             <p>Chưa có tin nào được đăng.</p>
           )}
         </div>
       )}
 
-      {groupByDay(stories).map(([day, items]) => (
+      {groupByDay(stories).map(([day, items], i) => (
         <section key={day}>
           <div className="row between day">
             <h2>{formatDay(day)}</h2>
             <Listen key={items.map((s) => s.id).join()} texts={items.map(speechText)} label={`Nghe ${items.length} tin`} />
           </div>
-          {items.map((s) => <StoryCard key={s.id} story={s} hideRegion={Boolean(f.region)} />)}
+          <StoryList stories={items} lead={i === 0 && f.page === 1} hideRegion={Boolean(f.region)} />
         </section>
       ))}
 
       {(f.page > 1 || hasNext) && (
         <nav className="row between pager" aria-label="Phân trang">
-          {f.page > 1 ? <Link href={filterHref({ ...f, page: f.page - 1 })}>Tin mới hơn</Link> : <span />}
-          {hasNext && <Link href={filterHref({ ...f, page: f.page + 1 })}>Tin cũ hơn</Link>}
+          {f.page > 1 ? <Link className="button" href={filterHref({ ...f, page: f.page - 1 })}>Tin mới hơn</Link> : <span />}
+          {hasNext && <Link className="button" href={filterHref({ ...f, page: f.page + 1 })}>Tin cũ hơn</Link>}
         </nav>
       )}
     </>
