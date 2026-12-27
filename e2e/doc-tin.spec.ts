@@ -68,13 +68,13 @@ test("bật giảm chuyển động thì phân tử đứng yên", async ({ page
   await page.goto("/");
   await sceneReady(page);
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(500);
   const still = async () => {
     const before = await page.screenshot();
     await page.waitForTimeout(700);
     return before.equals(await page.screenshot());
   };
-  expect(await still()).toBe(true);
+  // Máy chậm có thể vẽ khung đầu trễ; hình đang chuyển động thì không bao giờ đạt.
+  await expect.poll(still).toBe(true);
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  expect(await still(), "bật chuyển động thì phải chuyển động").toBe(false);
+  await expect.poll(still, "bật chuyển động thì phải chuyển động").toBe(false);
 });
