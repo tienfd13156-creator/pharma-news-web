@@ -18,7 +18,7 @@ Kiểm tra: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Bật trang duyệt tin
 
-1. Chạy `supabase/migrations/20261227090000_admin_review.sql` trên project `pharma-news`.
+1. Quyền duyệt tin (`supabase/migrations/20261227090000_admin_review.sql`) đã được thêm vào project `pharma-news` ngày 27/12/2026, không cần chạy lại.
 2. Trong Supabase, vào Authentication > Users > Add user, tạo tài khoản với email và mật khẩu.
 3. Cấp quyền trong SQL Editor, rồi đăng nhập tại `/admin`:
 
@@ -32,7 +32,7 @@ Quyền do RLS trong database quyết định, web chỉ chặn thêm một lớ
 
 ## Deploy lên Vercel
 
-Import repo, khai báo 3 biến trong `.env.example`, đặt `NEXT_PUBLIC_SITE_URL` là địa chỉ thật.
+Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharma-news-web`, vùng Singapore). Muốn tự deploy khi đẩy code: vào Settings > Git của project và nối với repo này.
 
 ## Quy ước
 
