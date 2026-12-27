@@ -11,12 +11,15 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: 2,
+  expect: { timeout: 10_000 },
   reporter: process.env.CI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL: WEB,
     locale: "vi-VN",
     screenshot: "only-on-failure",
     trace: "on-first-retry",
+    // Vẽ 3D liên tục bằng CPU rất chậm, nên mặc định tắt chuyển động; phép thử trang chủ tự bật lại.
+    contextOptions: { reducedMotion: "reduce" },
     // Vẽ WebGL bằng CPU vì máy chạy thử không có card đồ họa.
     launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
   },

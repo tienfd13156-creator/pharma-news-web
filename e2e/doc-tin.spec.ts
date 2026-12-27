@@ -4,6 +4,7 @@ import { expectNoSideways, sceneReady } from "./helpers";
 test("trang chủ có đủ ba mục và phân tử 3D", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await sceneReady(page);
   for (const name of ["Nổi bật", "Việt Nam", "Thế giới"]) await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
@@ -64,12 +65,16 @@ test("đổi sáng tối và nhớ lựa chọn", async ({ page }) => {
 });
 
 test("bật giảm chuyển động thì phân tử đứng yên", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await sceneReady(page);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
-  const before = await page.screenshot();
-  await page.waitForTimeout(700);
-  expect(before.equals(await page.screenshot())).toBe(true);
+  const still = async () => {
+    const before = await page.screenshot();
+    await page.waitForTimeout(700);
+    return before.equals(await page.screenshot());
+  };
+  expect(await still()).toBe(true);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(await still(), "bật chuyển động thì phải chuyển động").toBe(false);
 });
