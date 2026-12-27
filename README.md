@@ -32,7 +32,7 @@ Quyền do RLS trong database quyết định, web chỉ chặn thêm một lớ
 
 ## Deploy lên Vercel
 
-Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharma-news-web`, vùng Singapore). Muốn tự deploy khi đẩy code: vào Settings > Git của project và nối với repo này.
+Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharma-news-web`, vùng Singapore). Project đã nối với repo này: đẩy code lên `main` là web tự cập nhật.
 
 ## Quy ước
 
