@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { MoleculeCanvas } from "@/components/molecule-canvas";
 import { StoryMeta } from "@/components/story-card";
-import { isStatus, STATUSES, STORY_COLUMNS, type Status, type Story } from "@/lib/news";
+import { formatDay, isStatus, STATUSES, STORY_COLUMNS, storyDay, type Status, type Story } from "@/lib/news";
 import { logout } from "./actions";
 import { BulkReview } from "./bulk";
 import { ReviewForm } from "./review-form";
@@ -41,7 +41,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           {status === "draft" && (
             <label className="pick"><input type="checkbox" name="ids" value={s.id} form="bulk" />Chọn tin này</label>
           )}
-          <StoryMeta story={s} showDay />
+          <StoryMeta story={s} day={formatDay(storyDay(s))} />
           <h2>{s.title}</h2>
           <p>{s.summary}</p>
           <h3>Vì sao quan trọng</h3>

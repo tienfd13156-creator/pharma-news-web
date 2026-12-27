@@ -170,19 +170,30 @@ export function startScene(host: HTMLElement): () => void {
     atoms.instanceColor!.needsUpdate = haloPos.needsUpdate = haloColor.needsUpdate = true;
   }
 
-  let wide = true;
+  // w = 0 khi khung bị ẩn bằng CSS: ngừng vẽ cho đỡ tốn pin.
+  let [w, h] = [0, 0];
+  const goal = { x: 0, y: 0, scale: 1 };
   function resize() {
-    const { clientWidth: w, clientHeight: h } = host;
+    const first = !w;
+    [w, h] = [host.clientWidth, host.clientHeight];
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    wide = w >= 1000;
-    const view = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-    body.position.set(wide ? view * camera.aspect * 0.25 : 0, wide ? 0 : view * 0.215, 0);
-    body.scale.setScalar(Math.min(wide ? 1.1 : 1, (view * camera.aspect * (wide ? 0.46 : 0.88)) / 11));
+    if (first) place(1);
     wake();
+  }
+  /** Tiến dần tới vị trí của kiểu trang hiện tại; amount = 1 là tới ngay. */
+  function place(amount: number) {
+    const view = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+    const px = view / h;
+    if (w >= 1000) Object.assign(goal, { x: view * camera.aspect * 0.25, y: 0, scale: Math.min(1.1, (w * px * 0.46) / 11) });
+    else if (host.dataset.corner !== undefined) Object.assign(goal, { x: (w / 2 - 84) * px, y: (h / 2 - 118 + scrollY) * px, scale: (150 * px) / 11 });
+    else Object.assign(goal, { x: 0, y: view * 0.215, scale: Math.min(1, (w * px * 0.88) / 11) });
+    body.position.x = MathUtils.lerp(body.position.x, goal.x, amount);
+    body.position.y = MathUtils.lerp(body.position.y, goal.y, amount);
+    body.scale.setScalar(MathUtils.lerp(body.scale.x, goal.scale, amount));
   }
 
   const pointer = { x: 0, y: 0 };
@@ -201,6 +212,7 @@ export function startScene(host: HTMLElement): () => void {
     const dt = Math.min((time - last) / 1000, 0.05);
     last = time;
     const still = calm.matches;
+    place(still || (host.dataset.corner !== undefined && Math.abs(body.scale.x - goal.scale) < 0.01) ? 1 : 1 - Math.exp(-6 * dt));
     now = still ? target() : MathUtils.damp(now, target(), 7, dt);
     if (!still) {
       spin += dt * 0.22;
@@ -215,7 +227,7 @@ export function startScene(host: HTMLElement): () => void {
     if (!still) wake();
   }
   function wake() {
-    if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame && w && !document.hidden) frame = requestAnimationFrame(draw);
   }
   const onVisible = () => { last = performance.now(); wake(); };
 

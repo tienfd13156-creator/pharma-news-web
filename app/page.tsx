@@ -19,7 +19,7 @@ function Stage({ id, title, stories, href }: { id: keyof typeof MOLECULE_OF; tit
         <h2 id={id}>{title}</h2>
         {stories.length > 0 && <Listen texts={stories.map(speechText)} label={`Nghe ${stories.length} tin`} />}
       </header>
-      {stories.length ? stories.map((s) => <StoryCard key={s.id} story={s} showDay />) : <p className="card muted">Chưa có tin nào được đăng.</p>}
+      {stories.length ? stories.map((s) => <StoryCard key={s.id} story={s} showDay hideRegion={id !== "top"} />) : <p className="card muted">Chưa có tin nào được đăng.</p>}
       {href && stories.length > 0 && <Link className="button more" href={href}>Xem tất cả tin {title}</Link>}
     </section>
   );
@@ -56,7 +56,7 @@ async function Results({ f, filtered }: { f: Filters; filtered: boolean }) {
             <h2>{formatDay(day)}</h2>
             <Listen key={items.map((s) => s.id).join()} texts={items.map(speechText)} label={`Nghe ${items.length} tin`} />
           </div>
-          {items.map((s) => <StoryCard key={s.id} story={s} />)}
+          {items.map((s) => <StoryCard key={s.id} story={s} hideRegion={Boolean(f.region)} />)}
         </section>
       ))}
 
@@ -77,8 +77,8 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <main className={home ? "home" : "home stage"} data-molecule={home ? undefined : MOLECULE_OF[f.region ?? "top"]}>
-      <MoleculeCanvas />
-      <div className={home ? "hero" : undefined}>
+      <MoleculeCanvas corner={!home} />
+      <div className={home ? "hero" : "hero small-hero"}>
       <h1>{home ? "Tin ngành dược".split(" ").map((w, i) => <span key={i} style={{ "--i": i } as CSSProperties}>{w} </span>) : "Tin ngành dược"}</h1>
       {home && <p className="lead">{LEAD}</p>}
       <form className="search" role="search" action="/">
@@ -95,18 +95,18 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </Link>
         ))}
       </nav>
-      <nav className="chips" aria-label="Chủ đề">
-        {(Object.keys(TOPICS) as Topic[]).map((t) => (
-          <Link
-            key={t}
-            className="chip"
-            href={filterHref({ region: f.region, q: f.q, topic: f.topic === t ? undefined : t })}
-            aria-current={f.topic === t ? "page" : undefined}
-          >
-            {TOPICS[t]}
-          </Link>
-        ))}
-      </nav>
+      {/* key: đổi bộ lọc thì bảng tự đóng lại */}
+      <details key={filterHref(f)} className="topics">
+        <summary><span className="muted">Chủ đề</span> {f.topic ? TOPICS[f.topic] : "Tất cả"}</summary>
+        <nav aria-label="Chủ đề">
+          <Link href={filterHref({ region: f.region, q: f.q })} aria-current={f.topic ? undefined : "page"}>Tất cả</Link>
+          {(Object.keys(TOPICS) as Topic[]).map((t) => (
+            <Link key={t} href={filterHref({ region: f.region, q: f.q, topic: t })} aria-current={f.topic === t ? "page" : undefined}>
+              {TOPICS[t]}
+            </Link>
+          ))}
+        </nav>
+      </details>
       </div>
       {home ? <Stages /> : <Results f={f} filtered={filtered} />}
     </main>
