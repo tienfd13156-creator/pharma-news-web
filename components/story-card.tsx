@@ -1,11 +1,14 @@
+import Image from "next/image";
 import Link from "next/link";
+import { MoleculeCanvas } from "@/components/molecule-canvas";
+import { figureImage, figureOf, type Figure } from "@/lib/figures";
 import { formatDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
 
-export function StoryMeta({ story, day, hideRegion, source }: { story: Story; day?: string; hideRegion?: boolean; source?: string }) {
+export function StoryMeta({ story, day, source }: { story: Story; day?: string; source?: string }) {
   return (
     <p className="meta">
       {story.priority === TOP_PRIORITY && <strong className="top">Nổi bật</strong>}
-      {!hideRegion && <span>{REGIONS[story.region]}</span>}
+      <span>{REGIONS[story.region]}</span>
       {story.topic === "recall_safety" ? <strong className="warn">{TOPICS[story.topic]}</strong> : <span>{TOPICS[story.topic]}</span>}
       {day && <time dateTime={storyDay(story)}>{day}</time>}
       {source && <span>{source}</span>}
@@ -21,32 +24,65 @@ function sourceLabel(story: Story) {
   return names.length > 1 ? `${names[0]} +${names.length - 1} nguồn` : names[0];
 }
 
-/** Một tin chính thật to, các tin còn lại xếp thành danh sách gọn. Chạm vào đâu cũng mở trang đọc đầy đủ. */
-export function StoryList({ stories, lead = true, showDay, hideRegion }: { stories: Story[]; lead?: boolean; showDay?: boolean; hideRegion?: boolean }) {
-  const [first, rest] = lead ? [stories[0], stories.slice(1)] : [undefined, stories];
+const TileTitle = ({ story }: { story: Story }) => <h2><Link href={href(story)}>{story.title}</Link></h2>;
+
+/** Ô lớn đầu lưới, có hình 3D chuyển động. Ảnh chụp sẵn nằm dưới cho lúc chờ và cho máy không có WebGL. */
+export function LeadTile({ story }: { story: Story }) {
+  const figure = figureOf(story);
   return (
-    <>
-      {first && (
-        <article className="card lead-story rise">
-          <StoryMeta story={first} hideRegion={hideRegion} day={showDay ? shortDay(first) : undefined} />
-          <h3><Link href={href(first)}>{first.title}</Link></h3>
-          <p className="teaser">{first.summary}</p>
-          <p className="card-foot small">
-            <span className="muted">{sourceLabel(first)}</span>
-            <span className="go" aria-hidden="true">Đọc tiếp</span>
-          </p>
-        </article>
-      )}
-      {rest.length > 0 && (
-        <div className="card list rise">
-          {rest.map((s) => (
-            <article key={s.id}>
-              <h3><Link href={href(s)}>{s.title}</Link></h3>
-              <StoryMeta story={s} hideRegion={hideRegion} day={showDay ? shortDay(s) : undefined} source={sourceLabel(s)} />
-            </article>
-          ))}
-        </div>
-      )}
-    </>
+    <article className="tile lead-tile stage" data-topic={story.topic} data-figure={figure}>
+      <div className="art">
+        <Image src={figureImage(figure, story.slug)} alt="" width={480} height={360} unoptimized loading="eager" />
+        <MoleculeCanvas view="tile" />
+      </div>
+      <div className="tile-text">
+        <TileTitle story={story} />
+        <p className="teaser">{story.summary}</p>
+        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} />
+      </div>
+    </article>
+  );
+}
+
+function StoryTile({ story, figure }: { story: Story; figure: Figure }) {
+  return (
+    <article className="tile" data-topic={story.topic}>
+      <div className="art"><Image src={figureImage(figure, story.slug)} alt="" width={480} height={360} unoptimized /></div>
+      <div className="tile-text">
+        <TileTitle story={story} />
+        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} />
+      </div>
+    </article>
+  );
+}
+
+export function StoryTiles({ stories, after }: { stories: Story[]; after?: Story }) {
+  const figures: Figure[] = after ? [figureOf(after)] : [];
+  const tiles = stories.map((s) => {
+    const figure = figureOf(s, figures.at(-1));
+    figures.push(figure);
+    return <StoryTile key={s.id} story={s} figure={figure} />;
+  });
+  return <>{tiles}</>;
+}
+
+/** Bảng nhiều tiêu đề trong một ô cao. */
+export function PanelTile({ id, title, stories, more }: { id: string; title: string; stories: Story[]; more?: string }) {
+  if (!stories.length) return null;
+  return (
+    <section className={`tile panel panel-${id}${stories.length > 2 ? "" : " short"}`} aria-labelledby={id}>
+      <div className="panel-head">
+        <h2 id={id}>{title}</h2>
+        {more && <Link href={more}>Xem tất cả</Link>}
+      </div>
+      <ul>
+        {stories.map((s) => (
+          <li key={s.id}>
+            <Link href={href(s)}>{s.title}</Link>
+            <span className="meta"><span>{REGIONS[s.region]}</span><time dateTime={storyDay(s)}>{shortDay(s)}</time></span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

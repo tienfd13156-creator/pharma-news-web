@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { figureOf } from "../lib/figures.ts";
+import { existsSync } from "node:fs";
+import { FIGURES, figureImage, figureOf, type Figure } from "../lib/figures.ts";
 
 const story = (title: string, summary = "", topic = "other", region = "vietnam") =>
   figureOf({ title, summary, topic, region } as Parameters<typeof figureOf>[0]);
@@ -27,4 +28,10 @@ test("nhắc thoáng qua vaccine thì không đổi hình, trùng mục trước
 test("không nhắc tới thuốc thì dùng phân tử", () => {
   assert.equal(story("Thu hồi 41 mỹ phẩm", "Không áp dụng CGMP-ASEAN", "gmp_quality"), "artemisinin");
   assert.equal(story("Siết quảng cáo thuốc lá"), "artemisinin");
+});
+
+test("hình nào cũng có ảnh cho ô tin, và một tin luôn dùng một ảnh", () => {
+  for (const figure of Object.keys(FIGURES) as Figure[])
+    for (let i = 0; i < 20; i++) assert.ok(existsSync(`public${figureImage(figure, `tin-${i}`)}`));
+  assert.equal(figureImage("vial", "tin-a"), figureImage("vial", "tin-a"));
 });

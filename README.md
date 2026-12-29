@@ -44,11 +44,17 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 - `priority = 1` được hiểu là quan trọng nhất và gắn nhãn "Nổi bật".
 - Nút "Nghe" dùng giọng đọc có sẵn trên thiết bị; máy không có giọng tiếng Việt sẽ báo cho người dùng.
 
+## Trang tin dạng lưới
+
+- Tin chính là tin "Nổi bật" mới nhất. Bảng "Thu hồi & an toàn" và bảng "Nổi bật" hiện tối đa 5 tin mỗi bảng, phần còn lại là tin mới nhất. Trong một trang, mỗi tin chỉ hiện một lần.
+- Mỗi trang 30 tin. Màu nền hình theo nhóm chủ đề: pháp lý và đăng ký xanh lục, chất lượng và cung ứng xanh dương, phê duyệt và nghiên cứu tím, kinh doanh và giá vàng, thu hồi đỏ.
+
 ## Giao diện 3D
 
 - `components/molecule-scene.ts` vẽ bằng Three.js; `molecule-data.ts` là tọa độ 3D của aspirin, artemisinin và penicillin G; `medicine.ts` dựng viên nang, viên nén và lọ thuốc tiêm.
 - `figureOf` trong `lib/figures.ts` chọn hình: tin nói về hoạt chất, nguyên liệu thì dùng phân tử; nói về thuốc thì dùng hình thuốc.
-- Phần tử có class `stage` và `data-figure` quyết định hình nào hiện khi cuộn tới.
+- Phần tử có class `stage` và `data-figure` quyết định hình nào hiện. Ở trang tin, hình chuyển động nằm trong ô tin chính; ở trang đọc, hình nằm sau trang.
+- Các ô tin nhỏ dùng ảnh chụp sẵn của chính các hình này trong `public/hinh/` (mỗi hình 3 góc). Thêm hình mới thì phải thêm đủ 3 ảnh.
 - Three.js tải sau phần chữ. Tab ẩn thì dừng vẽ; máy bật "giảm chuyển động" thấy hình tĩnh; máy không có WebGL chỉ thấy nền trơn.
 - Sáng/tối theo máy, đổi bằng nút trên đầu trang.
 

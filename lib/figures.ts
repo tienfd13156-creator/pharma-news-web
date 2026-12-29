@@ -12,6 +12,15 @@ export const FIGURES = {
 
 export type Figure = keyof typeof FIGURES;
 
+const POSES = 3;
+
+/** Ảnh chụp sẵn của hình 3D cho các ô tin nhỏ. Mỗi tin luôn giữ một góc nhìn. */
+export function figureImage(figure: Figure, slug: string): string {
+  let sum = 0;
+  for (const c of slug) sum = (sum * 31 + c.codePointAt(0)!) % 9973;
+  return `/hinh/${figure}-${(sum % POSES) + 1}.webp`;
+}
+
 const word = (list: string) => new RegExp(`(?<!\\p{L})(?:${list})(?!\\p{L})`, "u");
 const SUBSTANCE = word("hoạt chất|nguyên liệu|dược chất|dược liệu|tá dược|api");
 const MEDICINE = word("thuốc(?! lá| trừ sâu| nhuộm| nổ)|biệt dược|vaccine|vắc[- ]?xin|viên (?:nang|nén|sủi)|kháng sinh");
@@ -25,7 +34,7 @@ const MEDICINE_TOPICS: Topic[] = ["approval", "registration", "recall_safety", "
 
 /**
  * Tin nói về hoạt chất, nguyên liệu thì dùng phân tử; nói về thuốc thì dùng hình thuốc.
- * Tin không nói rõ dạng thuốc thì tránh trùng hình `previous` của mục liền trước.
+ * Tin không nói rõ dạng thuốc thì tránh trùng hình `previous` của ô tin liền trước.
  * Nhắc tới cả hai thì tính theo từ xuất hiện trước, tiêu đề trước tóm tắt. Không nhắc tới thì theo chủ đề.
  */
 export function figureOf(s: Pick<Story, "title" | "summary" | "region" | "topic">, previous?: Figure): Figure {

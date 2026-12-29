@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanSearch, filterHref, groupByDay, parseFilters, storyDay } from "../lib/news.ts";
+import { cleanSearch, filterHref, parseFilters, storyDay } from "../lib/news.ts";
 
 test("bỏ qua bộ lọc không hợp lệ", () => {
   assert.deepEqual(parseFilters({ khu_vuc: "toString", chu_de: "x", trang: "-2" }), {
@@ -21,6 +21,5 @@ test("đường dẫn lọc đọc lại đúng giá trị", () => {
 
 test("ngày của tin tính theo giờ Việt Nam", () => {
   assert.equal(storyDay({ news_date: null, created_at: "2026-12-27T18:00:00Z" }), "2026-12-28");
-  const s = { news_date: "2026-12-27", created_at: "2026-12-28T00:00:00Z" };
-  assert.deepEqual(groupByDay([s, s]), [["2026-12-27", [s, s]]]);
+  assert.equal(storyDay({ news_date: "2026-12-27", created_at: "2026-12-28T00:00:00Z" }), "2026-12-27");
 });

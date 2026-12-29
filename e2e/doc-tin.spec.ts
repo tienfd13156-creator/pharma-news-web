@@ -1,13 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { expectNoSideways, expectTall, sceneReady } from "./helpers";
 
-test("trang chủ có đủ ba mục và phân tử 3D", async ({ page }) => {
+test("trang chủ có lưới tin, bảng thu hồi và phân tử 3D", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await sceneReady(page);
-  for (const name of ["Nổi bật", "Việt Nam", "Thế giới"]) await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Thu hồi & an toàn" }).getByRole("link", { name: "Tin mẫu thu hồi một lô thuốc" })).toBeVisible();
+  // 7 tin đã đăng, mỗi tin hiện đúng một lần.
+  await expect(page.locator(".grid a[href^='/tin/']")).toHaveCount(7);
   await expect(page.getByRole("link", { name: "Tin mẫu nổi bật" })).toHaveCount(1);
   expect(await page.request.get("/tin/tin-khong-co").then((r) => r.status())).toBe(404);
   await expectNoSideways(page);
@@ -21,9 +23,10 @@ test("trang chủ có đủ ba mục và phân tử 3D", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test("tin đầu tiên ló ra ngay màn hình đầu", async ({ page }) => {
+test("màn hình đầu thấy được nhiều tin", async ({ page, isMobile }) => {
   await page.goto("/");
-  await expect(page.locator(".lead-story h3").first()).toBeInViewport({ ratio: 0.5 });
+  await expect(page.locator(".lead-tile h2")).toBeInViewport({ ratio: 0.5 });
+  if (!isMobile) for (const link of await page.locator(".grid a[href^='/tin/']").all()) await expect(link).toBeInViewport();
 });
 
 test("hình 3D theo nội dung tin", async ({ page }) => {

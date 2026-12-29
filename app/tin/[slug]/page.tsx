@@ -30,7 +30,7 @@ export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
   const figure = figureOf(s);
   return (
     <main className="home stage story" data-figure={figure}>
-      <MoleculeCanvas corner />
+      <MoleculeCanvas view="corner" />
       <div className="story-top">
         <Link className="back" href="/">Tất cả tin</Link>
         <Specimen figure={figure} />

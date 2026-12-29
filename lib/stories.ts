@@ -5,9 +5,8 @@ import { supabaseKey, supabaseUrl } from "./env";
 import { STORY_COLUMNS, TOP_PRIORITY, type Filters, type Story } from "./news";
 
 export const STORIES_TAG = "stories";
-export const PAGE_SIZE = 20;
-const TOP_SIZE = 3;
-const REGION_SIZE = 6;
+export const PAGE_SIZE = 30;
+const PANEL_SIZE = 5;
 
 /** Client ẩn danh: RLS chỉ trả về tin đã đăng. Lưu cache 5 phút, trừ khi tìm kiếm. */
 function publicClient(cached: boolean) {
@@ -23,41 +22,39 @@ function publicClient(cached: boolean) {
   });
 }
 
-/** Ba mục của trang chủ. Tin đã nằm ở Nổi bật thì không lặp lại trong mục khu vực. */
+const latest = (cached: boolean) => publicClient(cached)
+  .from("stories")
+  .select(STORY_COLUMNS)
+  .eq("status", "published")
+  .order("news_date", { ascending: false, nullsFirst: false })
+  .order("priority")
+  .order("created_at", { ascending: false })
+  .order("id");
+
+/** Trang chủ: hai bảng tin quan trọng và lưới tin mới nhất. Một tin chỉ hiện ở một chỗ. */
 export async function homeStories() {
-  const latest = () => publicClient(true)
-    .from("stories")
-    .select(STORY_COLUMNS)
-    .eq("status", "published")
-    .order("news_date", { ascending: false, nullsFirst: false })
-    .order("priority")
-    .order("created_at", { ascending: false })
-    .order("id");
-  const results = await Promise.all([
-    latest().eq("priority", TOP_PRIORITY).limit(TOP_SIZE).overrideTypes<Story[], { merge: false }>(),
-    latest().eq("region", "vietnam").limit(REGION_SIZE + TOP_SIZE).overrideTypes<Story[], { merge: false }>(),
-    latest().eq("region", "world").limit(REGION_SIZE + TOP_SIZE).overrideTypes<Story[], { merge: false }>(),
+  const [page, top, recall] = await Promise.all([
+    listStories({ page: 1 }),
+    latest(true).eq("priority", TOP_PRIORITY).limit(PANEL_SIZE + 1).overrideTypes<Story[], { merge: false }>(),
+    latest(true).eq("topic", "recall_safety").limit(PANEL_SIZE * 2 + 1).overrideTypes<Story[], { merge: false }>(),
   ]);
-  const [top, vietnam, world] = results.map(({ data, error }) => {
-    if (error) throw new Error(`Không đọc được tin trang chủ: ${error.message}`);
-    return data;
-  });
-  const shown = new Set(top.map((s) => s.id));
-  const rest = (list: Story[]) => list.filter((s) => !shown.has(s.id)).slice(0, REGION_SIZE);
-  return { top, vietnam: rest(vietnam), world: rest(world) };
+  const error = top.error ?? recall.error;
+  if (error) throw new Error(`Không đọc được tin trang chủ: ${error.message}`);
+  const lead = top.data![0] ?? page.stories[0];
+  const shown = new Set([lead?.id]);
+  const take = (list: Story[], size = list.length) => {
+    const items = list.filter((s) => !shown.has(s.id)).slice(0, size);
+    items.forEach((s) => shown.add(s.id));
+    return items;
+  };
+  const recalls = take(recall.data!, PANEL_SIZE);
+  const tops = take(top.data!, PANEL_SIZE);
+  return { lead, recalls, tops, feed: take(page.stories), hasNext: page.hasNext };
 }
 
 export async function listStories({ region, topic, q, page }: Filters) {
   const from = (page - 1) * PAGE_SIZE;
-  let query = publicClient(!q)
-    .from("stories")
-    .select(STORY_COLUMNS)
-    .eq("status", "published")
-    .order("news_date", { ascending: false, nullsFirst: false })
-    .order("priority")
-    .order("created_at", { ascending: false })
-    .order("id")
-    .range(from, from + PAGE_SIZE); // lấy dư 1 tin để biết còn trang sau
+  let query = latest(!q).range(from, from + PAGE_SIZE); // lấy dư 1 tin để biết còn trang sau
   if (region) query = query.eq("region", region);
   if (topic) query = query.eq("topic", topic);
   if (q) query = query.or(`title.ilike.%${q}%,summary.ilike.%${q}%`);

@@ -102,15 +102,6 @@ export function formatDay(day: string): string {
   });
 }
 
-export function groupByDay<T extends Pick<Story, "news_date" | "created_at">>(stories: T[]): [string, T[]][] {
-  const groups = new Map<string, T[]>();
-  for (const s of stories) {
-    const day = storyDay(s);
-    groups.set(day, [...(groups.get(day) ?? []), s]);
-  }
-  return [...groups];
-}
-
 export function sourceNames(s: Story): string[] {
   return [...new Set(s.articles.map((a) => a.sources?.name ?? new URL(a.url).hostname))];
 }

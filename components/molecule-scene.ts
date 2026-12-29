@@ -129,28 +129,19 @@ export function startScene(host: HTMLElement): () => void {
     wake();
   }
 
-  // Cuộn trang quyết định hình nào đang hiện: vị trí trong `order`, phần lẻ là đang đổi hình.
+  // Phần tử .stage bao quanh quyết định hình; đổi tin thì hình cũ biến thành hình mới.
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const stages = document.getElementsByClassName("stage") as HTMLCollectionOf<HTMLElement>;
-  const figure = (e?: HTMLElement) => (e?.dataset.figure ?? "aspirin") as Figure;
-  let now = 0;
+  const stage = host.closest<HTMLElement>(".stage");
+  let now = 0; // vị trí trong `order`, phần lẻ là đang đổi hình
   let order: Figure[] = [];
-  let entry = 0; // 1 khi vừa chuyển trang: order[0] là hình cũ, để đổi hình mượt sang trang mới
   function target() {
-    const next = stages.length ? Array.from(stages, figure) : [figure()];
-    if (next.join() !== order.slice(entry).join()) {
+    const next = (stage?.dataset.figure ?? "aspirin") as Figure;
+    if (next !== order.at(-1)) {
       const old = order[Math.round(now)];
-      entry = old ? 1 : 0;
-      order = old ? [old, ...next] : next;
+      order = old ? [old, next] : [next];
       now = 0;
     }
-    let m = entry;
-    for (let i = 1; i < stages.length; i++) {
-      const top = stages[i].getBoundingClientRect().top / innerHeight;
-      const t = MathUtils.smoothstep(1 - top, 0.05, 0.75);
-      m = MathUtils.lerp(m, entry + i, calm.matches ? Math.round(t) : t);
-    }
-    return m;
+    return order.length - 1;
   }
 
   const at = Array.from({ length: ATOMS }, () => new Vector3());
@@ -220,8 +211,9 @@ export function startScene(host: HTMLElement): () => void {
   function place(amount: number) {
     const view = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
     const px = view / h;
-    if (w >= 1000) Object.assign(goal, { x: view * camera.aspect * 0.25, y: 0, scale: Math.min(1.1, (w * px * 0.46) / 11) });
-    else if (host.dataset.corner !== undefined) Object.assign(goal, { x: (w / 2 - 84) * px, y: (h / 2 - 118 + scrollY) * px, scale: (150 * px) / 11 });
+    if (host.dataset.view === "tile") Object.assign(goal, { x: 0, y: 0, scale: Math.min(1.4, (Math.min(w, h * 1.15) * px) / 11) });
+    else if (w >= 1000) Object.assign(goal, { x: view * camera.aspect * 0.25, y: 0, scale: Math.min(1.1, (w * px * 0.46) / 11) });
+    else if (host.dataset.view === "corner") Object.assign(goal, { x: (w / 2 - 84) * px, y: (h / 2 - 118 + scrollY) * px, scale: (150 * px) / 11 });
     else Object.assign(goal, { x: 0, y: view * 0.285, scale: Math.min(1, (w * px * 0.66) / 11) });
     body.position.x = MathUtils.lerp(body.position.x, goal.x, amount);
     body.position.y = MathUtils.lerp(body.position.y, goal.y, amount);
@@ -239,13 +231,14 @@ export function startScene(host: HTMLElement): () => void {
   let frame = 0;
   let last = 0;
   let spin = 0;
+  let seen = true; // cuộn qua khỏi ô tin chính thì ngừng vẽ
   now = target();
   function draw(time: number) {
     frame = 0;
     const dt = Math.min((time - last) / 1000, 0.05);
     last = time;
     const still = calm.matches;
-    place(still || (host.dataset.corner !== undefined && Math.abs(body.scale.x - goal.scale) < 0.01) ? 1 : 1 - Math.exp(-6 * dt));
+    place(still || (host.dataset.view === "corner" && Math.abs(body.scale.x - goal.scale) < 0.01) ? 1 : 1 - Math.exp(-6 * dt));
     const goalNow = target(); // có thể đặt lại now khi vừa chuyển trang
     now = still ? goalNow : MathUtils.damp(now, goalNow, 7, dt);
     if (!still) {
@@ -261,12 +254,16 @@ export function startScene(host: HTMLElement): () => void {
     if (!still) wake();
   }
   function wake() {
-    if (!frame && w && !document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame && w && seen && !document.hidden) frame = requestAnimationFrame(draw);
   }
   const onVisible = () => { last = performance.now(); wake(); };
 
   const themeWatch = new MutationObserver(paint);
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  const figureWatch = new MutationObserver(wake);
+  if (stage) figureWatch.observe(stage, { attributes: true, attributeFilter: ["data-figure"] });
+  const seenWatch = new IntersectionObserver(([e]) => { seen = e.isIntersecting; onVisible(); });
+  seenWatch.observe(host);
   const sizeWatch = new ResizeObserver(resize);
   sizeWatch.observe(host);
   systemDark.addEventListener("change", paint);
@@ -281,6 +278,8 @@ export function startScene(host: HTMLElement): () => void {
   return () => {
     cancelAnimationFrame(frame);
     themeWatch.disconnect();
+    figureWatch.disconnect();
+    seenWatch.disconnect();
     sizeWatch.disconnect();
     systemDark.removeEventListener("change", paint);
     calm.removeEventListener("change", wake);
