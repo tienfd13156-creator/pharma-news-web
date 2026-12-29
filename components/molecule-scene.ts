@@ -16,6 +16,9 @@ const PALETTE = {
 };
 const BOND = 0.11;
 const HALO = 3.2;
+/** Lớp vẽ rộng gấp mấy lần khung .specimen, trùng với globals.css; phần rộng thêm để nguyên tử tỏa ra khi đổi hình. */
+const FRAME = 1.6;
+const MORPH = 1.1; // số giây đổi từ hình này sang hình khác
 const ATOMS = Math.max(...MOLECULE_DATA.map((m) => m.atoms.length));
 const BONDS = Math.max(...MOLECULE_DATA.map((m) => m.bonds.length));
 const UP = new Vector3(0, 1, 0);
@@ -62,6 +65,7 @@ function createHalo(map: CanvasTexture) {
   return points;
 }
 
+/** Vẽ vào khung `host`; `data-figure` của khung quyết định hình, đổi giá trị thì hình cũ tan ra và ráp thành hình mới. */
 export function startScene(host: HTMLElement): () => void {
   const renderer = new WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.toneMapping = NeutralToneMapping; // giữ chi tiết ở viên thuốc trắng, không bị cháy sáng
@@ -121,52 +125,13 @@ export function startScene(host: HTMLElement): () => void {
     wake();
   }
 
-  // Mỗi khung .specimen trong trang là một chỗ đặt hình; cuộn trang quyết định hình đang ở khung nào.
-  // `now` là vị trí trong `order`, phần lẻ là đang đổi sang hình kế tiếp.
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const frames = document.getElementsByClassName("specimen") as HTMLCollectionOf<HTMLElement>;
-  let now = 0;
-  let order: Figure[] = [];
-  let boxes: DOMRect[] = [];
-  let entry = 0; // 1 khi vừa chuyển trang: order[0] là hình cũ, sẽ đổi sang hình mới ngay tại khung đầu
-  const middle = (r: DOMRect) => r.top + r.width / 2;
-  function target() {
-    const next = Array.from(frames, (e) => e.dataset.figure as Figure);
-    if (next.join() !== order.slice(entry).join()) {
-      const old = order[Math.round(now)];
-      entry = old ? 1 : 0;
-      order = old ? [old, ...next] : next;
-      now = 0;
-    }
-    boxes = Array.from(frames, (e) => e.getBoundingClientRect());
-    let m = entry;
-    for (let i = 1; i < boxes.length; i++) {
-      const t = MathUtils.smoothstep(1 - boxes[i].top / innerHeight, 0.02, 0.5);
-      const step = middle(boxes[i - 1]) > 0 ? Math.round : Math.ceil;
-      m = MathUtils.lerp(m, entry + i, calm.matches ? step(t) : t);
-    }
-    return m;
-  }
-
-  /** Gắn lớp vẽ vào khung đang có hình, nhờ vậy hình cuộn cùng trang, không bị trễ. Khung cũ còn trên màn hình thì
-   * hình bay sang khung mới, không thì hiện luôn ở khung mới. Trả về false khi hình nằm ngoài màn hình. */
-  function place() {
-    const n = Math.max(now - entry, 0);
-    const from = Math.floor(n);
-    const [a, b] = [boxes[from], boxes[Math.min(from + 1, boxes.length - 1)]];
-    const t = middle(a) > 0 ? n - from : Math.ceil(n - from);
-    const home = from + Math.round(t);
-    if (canvas.parentElement !== frames[home]) frames[home].append(canvas);
-    const top = MathUtils.lerp(a.top, b.top, t);
-    canvas.style.transform = `translate(${MathUtils.lerp(a.left, b.left, t) - boxes[home].left}px, ${top - boxes[home].top}px)`;
-    // Tên hình chỉ hiện khi hình đã nằm yên trong khung, để hình không bay ngang sau chữ.
-    const resting = Math.abs(now - Math.round(now)) < 0.08;
-    Array.from(frames, (e, i) => e.toggleAttribute("data-away", i !== home || !resting));
-    return top < innerHeight && top + a.width > 0;
-  }
+  const wanted = () => host.dataset.figure as Figure;
+  let [from, to] = [wanted(), wanted()]; // đang đổi từ hình nào sang hình nào
+  let t = 1; // 0 là hình cũ, 1 là hình mới
 
   let drawn = 0;
-  /** Thu phóng cho hình vừa ô vuông trong khung; lớp vẽ rộng hơn ô vuông bao nhiêu là do globals.css. */
+  /** Thu phóng cho hình vừa khung, xoay hướng nào cũng không chạm mép. */
   function fit() {
     const width = canvas.clientWidth;
     const ratio = Math.min(devicePixelRatio, 2);
@@ -175,9 +140,7 @@ export function startScene(host: HTMLElement): () => void {
       renderer.setPixelRatio(ratio);
       renderer.setSize(width, width, false);
     }
-    const from = Math.floor(now);
-    const reach = MathUtils.lerp(shapes[order[from]].reach, shapes[order[Math.min(from + 1, order.length - 1)]].reach, now - from);
-    body.scale.setScalar((0.47 * view * boxes[0].width) / width / reach);
+    body.scale.setScalar((0.47 * view) / FRAME / MathUtils.lerp(shapes[from].reach, shapes[to].reach, t));
     halo.material.size = HALO * body.scale.x; // cỡ điểm không tự co theo nhóm
   }
 
@@ -189,14 +152,10 @@ export function startScene(host: HTMLElement): () => void {
   const scale = new Vector3();
   const tint = new Color();
 
-  function shape(m: number) {
-    const from = Math.floor(m);
-    const [figA, figB] = [order[from], order[Math.min(from + 1, order.length - 1)]];
-    const [a, b] = [shapes[figA], shapes[figB]];
-    // Hai mục liền nhau cùng hình thì giữ nguyên.
-    const t = figA === figB ? 0 : m - from;
+  function shape() {
+    const [a, b] = [shapes[from], shapes[to]];
     for (const [name, group] of Object.entries(medicine.groups)) {
-      const k = MathUtils.smoothstep(name === figA ? 1 - t : name === figB ? t : 0, 0.45, 0.95);
+      const k = MathUtils.smoothstep(name === to ? t : name === from ? 1 - t : 0, 0.45, 0.95);
       group.visible = k > 0.001;
       group.scale.setScalar(k);
     }
@@ -240,60 +199,58 @@ export function startScene(host: HTMLElement): () => void {
   let frame = 0;
   let last = 0;
   let spin = 0;
+  let seen = true; // khung cuộn khỏi màn hình thì ngừng vẽ cho đỡ tốn pin
   function draw(time: number) {
     frame = 0;
-    if (!frames.length) return;
     const dt = Math.min((time - last) / 1000, 0.05);
     last = time;
     const still = calm.matches;
-    const goal = target(); // có thể đặt lại now khi vừa chuyển trang
-    now = still || Math.abs(goal - now) < 0.001 ? goal : MathUtils.damp(now, goal, 7, dt);
-    const visible = place();
+    if (wanted() !== to) {
+      if (t > 0.5) from = to;
+      to = wanted();
+      t = 0;
+    }
+    t = still ? 1 : Math.min(t + dt / MORPH, 1);
     if (!still) {
       spin += dt * 0.22;
       body.rotation.x = MathUtils.damp(body.rotation.x, 0.25 + pointer.y * 0.35, 4, dt);
       body.rotation.z = Math.sin(spin * 0.8) * 0.12;
     }
-    body.rotation.y = Math.sin(spin) * 0.6 + now * Math.PI * 2 + (still ? 0 : pointer.x * 0.4);
-    if (visible) {
-      fit();
-      shape(now);
-      renderer.render(scene, camera);
-    }
+    body.rotation.y = Math.sin(spin) * 0.6 + MathUtils.smootherstep(t, 0, 1) * Math.PI * 2 + (still ? 0 : pointer.x * 0.4);
+    fit();
+    shape();
+    renderer.render(scene, camera);
     host.toggleAttribute("data-ready", true);
-    // Hình đã cuộn khỏi màn hình thì ngừng vẽ cho đỡ tốn pin; cuộn tiếp sẽ vẽ lại.
-    if (!still && (visible || now !== goal)) wake();
+    if (!still) wake();
   }
   function wake() {
-    if (!frame && !document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame && seen && !document.hidden) frame = requestAnimationFrame(draw);
   }
   const onVisible = () => { last = performance.now(); wake(); };
 
   const themeWatch = new MutationObserver(paint);
   themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  // Đổi trang, đổi bộ lọc, đổi cỡ màn hình thì khung hình cũng đổi.
-  const pageWatch = new MutationObserver(wake);
-  pageWatch.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-figure"] });
+  const figureWatch = new MutationObserver(wake);
+  figureWatch.observe(host, { attributes: true, attributeFilter: ["data-figure"] });
+  const seenWatch = new IntersectionObserver((list) => { seen = list.at(-1)!.isIntersecting; onVisible(); });
+  seenWatch.observe(host);
   const sizeWatch = new ResizeObserver(wake);
-  sizeWatch.observe(document.body);
+  sizeWatch.observe(host);
   systemDark.addEventListener("change", paint);
   calm.addEventListener("change", wake);
-  addEventListener("scroll", wake, { passive: true });
-  addEventListener("resize", wake);
   addEventListener("pointermove", onPointer, { passive: true });
   document.addEventListener("visibilitychange", onVisible);
-  if (frames.length) frames[0].append(canvas); // vào trang từ trước khi vẽ thì mới hiện dần lên được
+  host.append(canvas);
   paint();
 
   return () => {
     cancelAnimationFrame(frame);
     themeWatch.disconnect();
-    pageWatch.disconnect();
+    figureWatch.disconnect();
+    seenWatch.disconnect();
     sizeWatch.disconnect();
     systemDark.removeEventListener("change", paint);
     calm.removeEventListener("change", wake);
-    removeEventListener("scroll", wake);
-    removeEventListener("resize", wake);
     removeEventListener("pointermove", onPointer);
     document.removeEventListener("visibilitychange", onVisible);
     medicine.dispose();

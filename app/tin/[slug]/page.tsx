@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Listen } from "@/components/listen";
-import { MoleculeCanvas } from "@/components/molecule-canvas";
 import { Specimen } from "@/components/specimen";
-import { StoryMeta, Title } from "@/components/story-card";
+import { StoryMeta, StoryTiles, Title } from "@/components/story-card";
 import { figureOf } from "@/lib/figures";
-import { formatDay, speechText, storyDay } from "@/lib/news";
-import { getStory } from "@/lib/stories";
+import { formatDay, storyDay } from "@/lib/news";
+import { getStory, relatedStories } from "@/lib/stories";
 
 async function load(params: PageProps<"/tin/[slug]">["params"]) {
   const { slug } = await params;
@@ -27,9 +25,9 @@ export async function generateMetadata({ params }: PageProps<"/tin/[slug]">): Pr
 
 export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
   const s = await load(params);
+  const related = await relatedStories(s);
   return (
     <main className="story">
-      <MoleculeCanvas />
       <Link className="back" href="/">Tất cả tin</Link>
       <Specimen figure={figureOf(s)} />
       <article>
@@ -39,11 +37,10 @@ export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
           <h2>Vì sao quan trọng</h2>
           <p>{s.why_it_matters}</p>
         </section>
-        <Listen texts={[speechText(s)]} label="Nghe tin này" />
         <p className="lead">{s.summary}</p>
         <p className="muted small">Bản tóm tắt do AI soạn. Hãy đối chiếu nguồn gốc trước khi dùng cho công việc.</p>
       </article>
-      <div className="sheet facts">
+      <div className="facts">
         {s.organizations.length > 0 && <section><h2>Đơn vị liên quan</h2>{s.organizations.map((o) => <p key={o}>{o}</p>)}</section>}
         <section>
           <h2>Nguồn gốc</h2>
@@ -57,6 +54,12 @@ export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
           </ul>
         </section>
       </div>
+      {related.length > 0 && (
+        <section className="related" aria-labelledby="related">
+          <h2 id="related">Tin liên quan</h2>
+          <div className="grid"><StoryTiles stories={related} after={s} /></div>
+        </section>
+      )}
     </main>
   );
 }

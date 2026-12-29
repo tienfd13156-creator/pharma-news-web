@@ -1,6 +1,6 @@
 import type { Region, Story, Topic } from "./news";
 
-/** Hình 3D ở nền. Tọa độ phân tử nằm ở components/molecule-data.ts; hình thuốc dựng trong components/medicine.ts. */
+/** Hình 3D. Tọa độ phân tử nằm ở components/molecule-data.ts; hình thuốc dựng trong components/medicine.ts. */
 export const FIGURES = {
   aspirin: { name: "Aspirin", formula: "C9H8O4" },
   artemisinin: { name: "Artemisinin", formula: "C15H22O5" },
@@ -11,6 +11,15 @@ export const FIGURES = {
 } as const;
 
 export type Figure = keyof typeof FIGURES;
+
+const POSES = 3;
+
+/** Ảnh chụp sẵn của hình 3D. Mỗi tin luôn giữ một góc nhìn; không có slug thì lấy góc 1, trùng với lúc hình 3D bắt đầu. */
+export function figureImage(figure: Figure, slug = ""): string {
+  let sum = 0;
+  for (const c of slug) sum = (sum * 31 + c.codePointAt(0)!) % 9973;
+  return `/hinh/${figure}-${(sum % POSES) + 1}.webp`;
+}
 
 const word = (list: string) => new RegExp(`(?<!\\p{L})(?:${list})(?!\\p{L})`, "u");
 const SUBSTANCE = word("hoạt chất|nguyên liệu|dược chất|dược liệu|tá dược|api");
@@ -25,7 +34,7 @@ const MEDICINE_TOPICS: Topic[] = ["approval", "registration", "recall_safety", "
 
 /**
  * Tin nói về hoạt chất, nguyên liệu thì dùng phân tử; nói về thuốc thì dùng hình thuốc.
- * Tin không nói rõ dạng thuốc thì tránh trùng hình `previous` của mục liền trước.
+ * Tin không nói rõ dạng thuốc thì tránh trùng hình `previous` của ô tin liền trước.
  * Nhắc tới cả hai thì tính theo từ xuất hiện trước, tiêu đề trước tóm tắt. Không nhắc tới thì theo chủ đề.
  */
 export function figureOf(s: Pick<Story, "title" | "summary" | "region" | "topic">, previous?: Figure): Figure {

@@ -55,23 +55,30 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 
 - Đăng hoặc gỡ tin ở `/admin` có hiệu lực ngay. Sửa thẳng trong Supabase thì web cập nhật sau khoảng 5 phút.
 - `priority = 1` được hiểu là quan trọng nhất và gắn nhãn "Nổi bật".
-- Nút "Nghe" dùng giọng đọc có sẵn trên thiết bị; máy không có giọng tiếng Việt sẽ báo cho người dùng.
+
+## Trang tin dạng lưới
+
+- Tin chính là tin "Nổi bật" mới nhất. Bảng "Thu hồi & an toàn" và bảng "Nổi bật" hiện tối đa 5 tin mỗi bảng, phần còn lại là tin mới nhất. Trong một trang, mỗi tin chỉ hiện một lần.
+- Mỗi trang 30 tin. Màu nền hình theo nhóm chủ đề: pháp lý và đăng ký xanh dương, chất lượng và cung ứng xanh lơ, phê duyệt và nghiên cứu tím, kinh doanh và giá vàng, thu hồi đỏ.
+- Nhãn "Mới" gắn vào tin đăng sau lần ghé trước (nghỉ quá 30 phút là một lần ghé mới). Mốc này chỉ lưu trên trình duyệt của người đọc; lần đầu vào web thì chưa có nhãn.
+- Cuối trang đọc có tối đa 4 tin liên quan: cùng chủ đề hoặc cùng đơn vị, chọn trong 100 tin mới nhất.
 
 ## Giao diện
 
 Trình bày tin theo tinh thần tờ hướng dẫn sử dụng thuốc:
 
 - Chữ Radio Canada (`app/layout.tsx`), vì chữ I, l và số 1 khác hẳn nhau, dễ đọc số lô và số đăng ký.
-- Màu nào cũng có việc: xanh dương để bấm và định hướng, đỏ chỉ dành cho thu hồi và lỗi, vàng và xanh lá chỉ là trạng thái ở `/admin`. Các màu nằm ở đầu `app/globals.css`, cả sáng lẫn tối.
+- Màu nào cũng có việc: xanh dương để bấm và định hướng, đỏ chỉ dành cho thu hồi và lỗi, vàng và xanh lá chỉ là trạng thái ở `/admin`; nền nhạt sau hình cho biết nhóm chủ đề. Các màu nằm ở đầu `app/globals.css`, cả sáng lẫn tối.
 - Không đặt gì phía sau chữ. Hình 3D nằm trong khung riêng, có ghi tên và công thức.
-- Màn hình rộng xếp ba cột: chủ đề, tin, hình. Điện thoại xếp một cột.
+- Trang chủ là lưới ô tin, màn hình rộng thì ô tìm và bộ lọc nằm trên đầu trang. Trang đọc để bài và tin liên quan ở giữa, hình và nguồn gốc bên phải. Điện thoại xếp một cột.
 
 Hình 3D:
 
 - `components/molecule-scene.ts` vẽ bằng Three.js; `molecule-data.ts` là tọa độ 3D của aspirin, artemisinin và penicillin G; `medicine.ts` dựng viên nang, viên nén và lọ thuốc tiêm.
 - `figureOf` trong `lib/figures.ts` chọn hình: tin nói về hoạt chất, nguyên liệu thì dùng phân tử; nói về thuốc thì dùng hình thuốc.
-- Mỗi khung `Specimen` là một chỗ đặt hình; cuộn tới khung nào thì hình đổi và bay sang khung đó. Nguyên tử tô theo quy ước CPK: cacbon xám, oxy đỏ, nitơ xanh, lưu huỳnh vàng, hydro trắng.
-- Three.js tải sau phần chữ. Tab ẩn thì dừng vẽ; máy bật "giảm chuyển động" thấy hình tĩnh; máy không có WebGL thì ẩn luôn khung hình.
+- Mỗi trang có một khung `Specimen`; `data-figure` của khung quyết định hình. Đổi bộ lọc thì hình cũ tan ra, ráp thành hình mới. Nguyên tử tô theo quy ước CPK: cacbon xám, oxy đỏ, nitơ xanh, lưu huỳnh vàng, hydro trắng.
+- Các ô tin nhỏ dùng ảnh chụp sẵn của chính các hình này trong `public/hinh/` (mỗi hình 3 góc, nền trong suốt). Thêm hình mới thì phải thêm đủ 3 ảnh.
+- Three.js tải sau phần chữ. Tab ẩn hoặc hình đã cuộn khỏi màn hình thì dừng vẽ; máy bật "giảm chuyển động" thấy hình tĩnh; máy không có WebGL thấy ảnh chụp sẵn.
 - Sáng/tối theo máy, đổi bằng nút trên đầu trang.
 
 ## Duyệt nhiều tin
@@ -86,7 +93,7 @@ Hình 3D:
 | File tĩnh trên Google Cloud Storage | URL `storage.googleapis.com/lightsum-app-prod-public` | Chưa cần lưu file |
 | Gom tin theo cụm, tóm tắt 12 giờ gần nhất, 3-4 lần/ngày, bằng GPT-4 | [Video của tác giả, 10/2023](https://www.youtube.com/watch?v=Oq-6QRBek5Y) | Một `story` gồm nhiều `articles`, chạy khi được gọi |
 | Tóm tắt từng bài bằng model mở của Google, tự chạy trên GPU Nvidia 2060 | Cùng video | Bản tin tự động đã tóm tắt sẵn |
-| Nghe bản tóm tắt | Cùng video và trang Google Play | Nút "Nghe" theo ngày và theo tin |
+| Nghe bản tóm tắt | Cùng video và trang Google Play | Đã bỏ: giọng đọc có sẵn trên máy không tự nhiên |
 | Luôn dẫn link nguồn | liai.app | Mục "Nguồn gốc" ở mỗi tin |
 
 Chưa tìm thấy thông tin công khai về database hay framework của app di động LiAi. Thông tin về model là của năm 2023, có thể đã thay đổi.

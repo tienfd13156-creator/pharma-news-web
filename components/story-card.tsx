@@ -1,61 +1,92 @@
-import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { NewBadge } from "@/components/new-badge";
+import { Specimen } from "@/components/specimen";
+import { figureImage, figureOf, type Figure } from "@/lib/figures";
 import { formatDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
 
-/** Tiêu đề tin; cụm có cả số và gạch nối như 63/2026/TT-BYT hay GLP-1 luôn nằm trọn trên một dòng. */
+/** Tiêu đề tin; cụm có gạch nối như 63/2026/TT-BYT hay GLP-1 luôn nằm trọn trên một dòng. */
 export function Title({ text }: { text: string }) {
-  return text.split(/(\S*(?:\d\S*-|-\S*\d)\S*)/).map((part, i) => (i % 2 ? <span key={i} className="whole">{part}</span> : part));
+  return text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whole">{part}</span> : part));
 }
 
-type Hidden = { hideRegion?: boolean; hideTop?: boolean };
-
-export function StoryMeta({ story, day, source, hideRegion, hideTop }: { story: Story; day?: string; source?: string } & Hidden) {
+export function StoryMeta({ story, day, source, badge }: { story: Story; day?: string; source?: string; badge?: boolean }) {
   return (
     <p className="meta">
-      {story.priority === TOP_PRIORITY && !hideTop && <strong className="top">Nổi bật</strong>}
+      {badge && <NewBadge at={postedAt(story)} />}
+      {story.priority === TOP_PRIORITY && <strong className="top">Nổi bật</strong>}
       {story.topic === "recall_safety" ? <strong className="warn">{TOPICS[story.topic]}</strong> : <span>{TOPICS[story.topic]}</span>}
-      {!hideRegion && <span>{REGIONS[story.region]}</span>}
+      <span>{REGIONS[story.region]}</span>
       {day && <time dateTime={storyDay(story)}>{day}</time>}
       {source && <span>{source}</span>}
     </p>
   );
 }
 
+const postedAt = (s: Story) => s.published_at ?? s.created_at;
+const shortDay = (s: Story) => formatDay(storyDay(s)).split(", ")[1].slice(0, 5);
 const href = (s: Story) => `/tin/${encodeURIComponent(s.slug)}`;
-
-function ShortDay({ story }: { story: Story }) {
-  const day = storyDay(story);
-  return <time dateTime={day}>{formatDay(day).split(", ")[1].slice(0, 5)}</time>;
-}
 
 function sourceLabel(story: Story) {
   const names = sourceNames(story);
   return names.length > 1 ? `${names[0]} +${names.length - 1} nguồn` : names[0];
 }
 
-/** Một trang giấy trắng: tin chính chữ to ở đầu, các tin còn lại xếp thành dòng. Chạm vào đâu trong tin cũng mở trang đọc. */
-export function StoryList({ stories, lead = true, showDay, children, ...hidden }: { stories: Story[]; lead?: boolean; showDay?: boolean; children?: ReactNode } & Hidden) {
+const TileTitle = ({ story }: { story: Story }) => <h2><Link href={href(story)}><Title text={story.title} /></Link></h2>;
+
+/** Ô lớn đầu lưới, có hình 3D chuyển động. */
+export function LeadTile({ story }: { story: Story }) {
   return (
-    <div className={showDay ? "sheet dated" : "sheet"}>
-      {stories.map((s, i) => lead && i === 0 ? (
-        <article key={s.id} className="lead-story">
-          <StoryMeta story={s} {...hidden} />
-          {showDay && <ShortDay story={s} />}
-          <h3><Link href={href(s)}><Title text={s.title} /></Link></h3>
-          <p className="teaser">{s.summary}</p>
-          <p className="foot">
-            <span>{sourceLabel(s)}</span>
-            <span className="go" aria-hidden="true">Đọc tiếp</span>
-          </p>
-        </article>
-      ) : (
-        <article key={s.id}>
-          <h3><Link href={href(s)}><Title text={s.title} /></Link></h3>
-          <StoryMeta story={s} source={sourceLabel(s)} {...hidden} />
-          {showDay && <ShortDay story={s} />}
-        </article>
-      ))}
-      {children}
-    </div>
+    <article className="tile lead-tile">
+      <div className="art"><Specimen figure={figureOf(story)} /></div>
+      <div className="tile-text">
+        <TileTitle story={story} />
+        <p className="teaser">{story.summary}</p>
+        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} badge />
+      </div>
+    </article>
+  );
+}
+
+function StoryTile({ story, figure }: { story: Story; figure: Figure }) {
+  return (
+    <article className="tile" data-topic={story.topic}>
+      <div className="art"><Image src={figureImage(figure, story.slug)} alt="" width={480} height={480} unoptimized /></div>
+      <div className="tile-text">
+        <TileTitle story={story} />
+        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} badge />
+      </div>
+    </article>
+  );
+}
+
+export function StoryTiles({ stories, after }: { stories: Story[]; after?: Story }) {
+  const figures: Figure[] = after ? [figureOf(after)] : [];
+  const tiles = stories.map((s) => {
+    const figure = figureOf(s, figures.at(-1));
+    figures.push(figure);
+    return <StoryTile key={s.id} story={s} figure={figure} />;
+  });
+  return <>{tiles}</>;
+}
+
+/** Bảng nhiều tiêu đề trong một ô cao. */
+export function PanelTile({ id, title, stories, more }: { id: string; title: string; stories: Story[]; more?: string }) {
+  if (!stories.length) return null;
+  return (
+    <section className={`tile panel panel-${id}${stories.length > 2 ? "" : " short"}`} aria-labelledby={id}>
+      <div className="panel-head">
+        <h2 id={id}>{title}</h2>
+        {more && <Link href={more}>Xem tất cả</Link>}
+      </div>
+      <ul>
+        {stories.map((s) => (
+          <li key={s.id}>
+            <Link href={href(s)}><Title text={s.title} /></Link>
+            <span className="meta"><NewBadge at={postedAt(s)} /><span>{REGIONS[s.region]}</span><time dateTime={storyDay(s)}>{shortDay(s)}</time></span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
