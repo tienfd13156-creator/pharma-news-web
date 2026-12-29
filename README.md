@@ -8,7 +8,7 @@ Web đọc tin ngành dược Việt Nam và thế giới. Khi được gọi, a
 
 ## Tìm tin mới
 
-Mở một phiên Claude Code trên repo này, có kết nối Supabase, rồi gõ `/tim-nguon-tin`. Gõ `/tim-nguon-tin chạy thử` để xem kết quả mà không ghi vào database. Mỗi lượt lấy tin từ lượt trước đến nay, xa nhất 14 ngày, tối đa 10 tin.
+Mở một phiên Claude Code trên repo này, có kết nối Supabase, rồi gõ `/tim-nguon-tin`. Gõ `/tim-nguon-tin chạy thử` để xem kết quả mà không ghi vào database. Mỗi lượt lấy tin từ lượt trước đến nay (lượt đầu tiên lùi 30 ngày), tối đa 10 tin. Muốn quét từ một ngày cụ thể thì nói ngày đó khi gọi.
 
 Hướng dẫn cho agent nằm trong `.claude/skills/tim-nguon-tin/`:
 

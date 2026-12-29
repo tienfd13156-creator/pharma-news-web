@@ -1,6 +1,6 @@
-// Đọc nguồn cho skill tim-nguon-tin. Cần Node 22.18 trở lên và curl; đọc PDF cần thêm pdftotext.
+// Đọc nguồn cho skill tim-nguon-tin. Cần Node 22.18 trở lên và curl; đọc PDF cần pdftotext, đọc Word cần unzip.
 //   node nguon.mts quet 2026-12-25   mục đăng từ ngày đó ở mọi nguồn trong bảng của nguon-tin.md
-//   node nguon.mts doc <địa chỉ>     phần chữ và liên kết tới văn bản gốc của một bài (HTML hoặc PDF)
+//   node nguon.mts doc <địa chỉ>     phần chữ và liên kết tới văn bản gốc của một bài (HTML, PDF, DOCX)
 import { execFile } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -14,7 +14,7 @@ export type Item = { date: string | null; text: string; url: string };
 
 const run = promisify(execFile);
 const USER_AGENT = "Claude-User (claude-code; +https://support.anthropic.com/)";
-const MAX_LINE = 260;
+const MAX_LINE = 400;
 const MAX_LINKS = 25;
 
 // Cách tách mục của từng trang HTML, tìm theo phần đầu địa chỉ; trang khác được tách theo <article>, <tr>, <li>.
@@ -251,7 +251,7 @@ async function scan(from: string): Promise<void> {
     const start = daysBefore(from, pageOf(url).lag ?? 0);
     const recent = items.filter((item) => !item.date || item.date >= start);
     const kept = recent.filter((item) => wanted(source, item));
-    const short = dates.length && dates[0] > from && !asked ? `, trang chỉ lùi tới ${dates[0]}` : "";
+    const short = dates.length && dates[0] > start && !asked ? `, trang chỉ lùi tới ${dates[0]}` : "";
     const cut = recent.length > kept.length ? `, từ khóa loại ${recent.length - kept.length}` : "";
     if (!kept.length) { quiet.push(`- ${source.name}: mục gần nhất ${dates.at(-1) ?? "không rõ ngày"}${cut}${short}`); continue; }
     const fresh = kept.filter((item) => item.url === url || !seen.has(item.url));
@@ -287,7 +287,7 @@ export function originals(html: string, base: string): string[] {
     if (!URL.canParse(decode(href).trim(), base)) return [];
     const url = new URL(cleanUrl(href, base));
     const file = FILE.test(url.pathname);
-    return file || (OFFICIAL.test(url.hostname) && url.hostname !== host)
+    return file || (OFFICIAL.test(url.hostname) && url.hostname !== host && !/nchmf\.gov\.vn$/.test(url.hostname))
       ? [{ file, line: `${text || "(không có chữ)"} | ${url.href}` }] : [];
   });
   return [...new Set([...lines.filter((l) => l.file), ...lines].map((l) => l.line))];
@@ -302,6 +302,16 @@ export function content(html: string, title: string): string {
   return [main.slice(Math.max(start, 0)), main].find((part) => toText(part).length > 500) ?? page;
 }
 
+/** Chữ trong document.xml của tệp Word; bỏ số tọa độ của khung hình và mã trường. */
+export const wordText = (xml: string) =>
+  toText(
+    xml
+      .replace(/<(wp\d*:\w+|w:instrText)\b[^>]*>[^<]*<\/\1>/g, "")
+      .replace(/<\/w:p>|<w:br\b[^>]*>/g, "\n")
+      .replace(/<w:tab\/>/g, " ")
+      .replace(/<[^>]+>/g, ""),
+  );
+
 async function read(address: string): Promise<void> {
   const federal = address.match(/federalregister\.gov\/documents\/\d{4}\/\d\d\/\d\d\/([\w-]+)/)?.[1];
   if (federal) {
@@ -311,18 +321,22 @@ async function read(address: string): Promise<void> {
     return;
   }
   const { type, body } = await download(address);
-  if (type.includes("pdf") || body.subarray(0, 5).toString() === "%PDF-") {
+  const pdf = type.includes("pdf") || body.subarray(0, 5).toString() === "%PDF-";
+  if (pdf || body.subarray(0, 2).toString() === "PK") {
     const dir = await mkdtemp(join(tmpdir(), "nguon-"));
     try {
-      const file = join(dir, "bai.pdf");
+      const file = join(dir, "tep");
       await writeFile(file, body);
-      const { stdout } = await run("pdftotext", ["-layout", file, "-"], { maxBuffer: 60_000_000 });
-      console.log(stdout.trim() || "PDF là ảnh quét, không có chữ để đọc.");
+      const [tool, args] = pdf ? ["pdftotext", ["-layout", file, "-"]] : ["unzip", ["-p", file, "word/document.xml"]];
+      const { stdout } = await run(tool, args, { maxBuffer: 60_000_000 });
+      const text = pdf ? stdout.trim() : wordText(stdout);
+      console.log(text || "Tệp là ảnh quét, không có chữ để đọc.");
     } finally {
       await rm(dir, { recursive: true });
     }
     return;
   }
+  if (/\.doc$/i.test(new URL(address).pathname) && !type.includes("html")) throw new Error("tệp .doc kiểu cũ, chưa đọc được");
   const html = String(body);
   const title = oneLine(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
   const main = content(html, title);
@@ -330,7 +344,7 @@ async function read(address: string): Promise<void> {
   const links = originals(main, address);
   console.log([
     `Tiêu đề: ${title}`,
-    `Ngày đăng ghi trong mã trang: ${posted ?? "không có"}`,
+    `Ngày đăng ghi trong mã trang: ${posted ?? "không có, tìm trong bài"}`,
     `---\n${toText(main)}\n---`,
     `Tệp và liên kết tới cơ quan quản lý: ${links.length || "không có"}`,
     ...links.slice(0, MAX_LINKS),

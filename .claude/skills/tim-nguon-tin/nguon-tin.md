@@ -2,7 +2,7 @@
 
 ## Cấp nguồn
 
-1. **Cơ quan ban hành**: nơi ra chính văn bản, quyết định hoặc cảnh báo đó.
+1. **Cơ quan ban hành**: nơi ra chính văn bản, quyết định hoặc cảnh báo đó. Tệp PDF có số, ngày và chữ ký của văn bản cũng là cấp 1, dù trang trong bảng nào đăng nó.
 2. **Chuyên ngành**: báo, trang chuyên về dược, y tế, pháp luật; bản sao toàn văn văn bản.
 3. **Báo chung**.
 4. **Tiếng nói một phía**: blog hãng luật, thông cáo của doanh nghiệp, kể cả khi trang cấp 2 đăng lại nguyên thông cáo.
@@ -24,8 +24,8 @@ Cột "Từ khóa" quyết định mục nào được in; để trống là in 
 | Dự thảo Chính phủ lấy ý kiến | 1 | https://chinhphu.vn/du-thao-vbqppl | #dược, y tế, đấu thầu | Ngày trong danh sách là ngày bắt đầu lấy ý kiến. |
 | LuatVietnam, dược phẩm | 2 | https://luatvietnam.vn/thuc-pham-duoc-pham-49-f1.html | #dược | Ngày đầu dòng là ngày đăng, ngày ký ở trong ngoặc. Chữ và số đôi khi bị chèn dấu cách: đọc kỹ từng con số. |
 | LuatVietnam, y tế | 2 | https://luatvietnam.vn/y-te-suc-khoe-12-f1.html | #dược | Ngày đầu dòng là ngày đăng, ngày ký ở trong ngoặc. Chữ và số đôi khi bị chèn dấu cách: đọc kỹ từng con số. |
-| Trung tâm DI&ADR Quốc gia, tin trong nước | 2 | https://canhgiacduoc.org.vn/Thongtinthuoc/ThongTinYDuoc.aspx | | Đăng lại thông báo của Cục Quản lý Dược, muộn 1-2 tuần: tìm số và ngày quyết định trong bài. |
-| Trung tâm DI&ADR Quốc gia, điểm tin an toàn | 2 | https://canhgiacduoc.org.vn/CanhGiacDuoc/DiemTinCGD.aspx | | Bản dịch tin của cơ quan nước ngoài: nguồn chính là trang của cơ quan đó. |
+| Trung tâm DI&ADR Quốc gia, tin trong nước | 2 | https://canhgiacduoc.org.vn/Thongtinthuoc/ThongTinYDuoc.aspx | | Đăng lại thông báo của Cục Quản lý Dược, muộn 1-2 tuần, nhiều bài kèm PDF có chữ ký. Mục đầu danh sách không ghi ngày: mở bài để lấy số, ngày quyết định. |
+| Trung tâm DI&ADR Quốc gia, điểm tin an toàn | 2 | https://canhgiacduoc.org.vn/CanhGiacDuoc/DiemTinCGD.aspx | | Bản dịch tin của cơ quan nước ngoài: nguồn chính là trang của cơ quan đó. Mục đầu danh sách không ghi ngày: ngày ở trong bài. |
 | Sức khỏe & Đời sống, y tế | 2 | https://suckhoedoisong.vn/y-te.rss | #dược | Báo của Bộ Y tế. Tin về dự thảo, thông tư, quyết định: tìm thêm văn bản gốc. |
 | Báo Đấu thầu | 2 | https://baodauthau.vn/rss/dau-thau-2.rss | #dược, vật tư y tế | Lấy bài về chính sách, thanh tra, giá thuốc; bỏ bài chỉ nói một gói thầu. |
 | VietTimes, y tế | 3 | https://viettimes.vn/rss/xa-hoi/y-te-120.rss | #dược | |
@@ -75,9 +75,9 @@ Chạy đủ các câu dưới đây bằng công cụ tìm kiếm web, thay `<t
 | Giá thuốc, đấu thầu | `giá thuốc kê khai đấu thầu thuốc bệnh viện <tháng>` | mọi báo Việt Nam |
 | Quy định thế giới | `FDA EMA drug regulatory news <tháng>` | www.raps.org |
 | Chất lượng, nguyên liệu | `API GMP import alert drug shortage India China <tháng>` | www.pharmabiz.com, www.raps.org |
-| Toàn văn một văn bản | `"<số văn bản>"`, chạy khi có số văn bản mà chưa có bản gốc | luatvietnam.vn |
+| Toàn văn một văn bản | `"<số văn bản>" <tên thuốc hoặc trích yếu>`, chạy khi có số văn bản mà chưa có bản gốc; so lại số trong kết quả, vì công cụ hay trả về văn bản khác | canhgiacduoc.org.vn, luatvietnam.vn |
 
-Môi trường chạy chỉ mở được các tên miền trong tệp này: mọi trang ở bảng nguồn, cùng baochinhphu.vn, baodautu.vn, cafef.vn, www.raps.org, www.pharmabiz.com, medcitynews.com, www.drugtopics.com, www.genengnews.com. Kết quả ở trang khác chỉ giúp dò ra sự kiện: tìm bài về sự kiện đó trên một trang mở được.
+Môi trường chạy chỉ mở được các tên miền trong tệp này: mọi trang ở bảng nguồn, datafiles.chinhphu.vn (tệp gốc của Chính phủ), baochinhphu.vn, baodautu.vn, cafef.vn, www.raps.org, www.pharmabiz.com, medcitynews.com, www.drugtopics.com, www.genengnews.com. Kết quả ở trang khác chỉ giúp dò ra sự kiện: tìm bài về sự kiện đó trên một trang mở được.
 
 ## Trang không mở được
 

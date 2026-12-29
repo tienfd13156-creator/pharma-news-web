@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { findDate, originals, parseItems, parseSources, wanted } from "../.claude/skills/tim-nguon-tin/nguon.mts";
+import { content, findDate, originals, parseItems, parseSources, wanted, wordText } from "../.claude/skills/tim-nguon-tin/nguon.mts";
 
 test("mọi dòng trong bảng nguồn đều đọc được", () => {
   const list = readFileSync(new URL("../.claude/skills/tim-nguon-tin/nguon-tin.md", import.meta.url), "utf8");
@@ -74,4 +74,16 @@ test("liên kết gốc: tệp trước, rồi trang cơ quan quản lý, bỏ m
     "Toàn văn | https://bao.vn/t/a.pdf",
     "Guidance | https://www.fda.gov/g",
   ]);
+});
+
+test("đọc tệp Word: giữ chữ và chỗ xuống dòng, bỏ số tọa độ của khung hình", () => {
+  const xml = "<w:p><wp:align>center</wp:align><wp:posOffset>249555</wp:posOffset><w:r><w:t>BỘ </w:t></w:r><w:r><w:t>Y TẾ</w:t></w:r></w:p>" +
+    "<w:p><w:r><w:t>Số:</w:t><w:tab/><w:t>68/2026/TT-BYT</w:t></w:r></w:p>";
+  assert.equal(wordText(xml), "BỘ Y TẾ\nSố: 68/2026/TT-BYT");
+});
+
+test("phần chính của trang: bỏ menu, lấy cả trang khi <main> quá ngắn", () => {
+  const long = "Nội dung thông tư. ".repeat(40);
+  assert.ok(!content(`<body><div>Menu</div><h1>Thông tư</h1><p>${long}</p></body>`, "").includes("Menu"));
+  assert.match(content(`<body><main><h1>A</h1></main><p>${long}</p></body>`, ""), /Nội dung thông tư/);
 });
