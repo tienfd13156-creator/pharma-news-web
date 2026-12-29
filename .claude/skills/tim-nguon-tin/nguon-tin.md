@@ -77,9 +77,17 @@ Chạy đủ các câu dưới đây bằng công cụ tìm kiếm web, thay `<t
 | Chất lượng, nguyên liệu | `API GMP import alert drug shortage India China <tháng>` | www.pharmabiz.com, www.raps.org |
 | Toàn văn một văn bản | `"<số văn bản>" <tên thuốc hoặc trích yếu>`, chạy khi có số văn bản mà chưa có bản gốc; so lại số trong kết quả, vì công cụ hay trả về văn bản khác | canhgiacduoc.org.vn, luatvietnam.vn |
 
+## Mở một trang
+
+```bash
+node .claude/skills/tim-nguon-tin/nguon.mts doc '<địa chỉ>'
+```
+
+Lệnh in phần chữ của trang web, PDF hoặc tệp Word, rồi các liên kết tới tệp đính kèm và trang của cơ quan quản lý: đi theo chúng để tới bản gốc. Văn bản dài thì ghi ra tệp tạm rồi đọc phần cần. Các trang cùng một tên miền thì mở lần lượt; www.fda.gov xin 30 giây giữa hai lần mở, nên xen kẽ với nguồn khác.
+
 Môi trường chạy chỉ mở được các tên miền trong tệp này: mọi trang ở bảng nguồn, datafiles.chinhphu.vn (tệp gốc của Chính phủ), baochinhphu.vn, baodautu.vn, cafef.vn, www.raps.org, www.pharmabiz.com, medcitynews.com, www.drugtopics.com, www.genengnews.com. Kết quả ở trang khác chỉ giúp dò ra sự kiện: tìm bài về sự kiện đó trên một trang mở được.
 
-## Trang không mở được
+Các trang không mở được:
 
 - `dav.gov.vn`, `moh.gov.vn` ngắt kết nối từ môi trường chạy. Thay bằng LuatVietnam, Trung tâm DI&ADR Quốc gia và báo, theo mục 7 của [checklist.md](checklist.md).
 - `www.edqm.eu`, `thuvienphapluat.vn` chặn đọc tự động. Tin về Dược điển châu Âu lấy qua ECA; văn bản Việt Nam lấy qua LuatVietnam.
