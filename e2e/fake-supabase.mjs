@@ -56,7 +56,7 @@ http.createServer(async (req, res) => {
   if (req.method === "PATCH") {
     const change = JSON.parse(body);
     if (change.title === "GÂY LỖI") return send({ message: "lỗi giả" }, { status: 500 });
-    rows.forEach((s) => Object.assign(s, change));
+    rows.forEach((s) => Object.assign(s, change, change.status === "published" && !s.published_at ? { published_at: new Date().toISOString() } : {}));
     return send(rows.map(({ id }) => ({ id })));
   }
 

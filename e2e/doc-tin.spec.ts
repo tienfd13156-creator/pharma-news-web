@@ -124,3 +124,28 @@ test("bật giảm chuyển động thì phân tử đứng yên", async ({ page
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect.poll(() => drawsDuring(700), "bật chuyển động thì phải chuyển động").toBeGreaterThan(1);
 });
+
+test("tin đăng sau lần ghé trước có nhãn Mới", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".new"), "lần đầu vào thì không gắn nhãn").toHaveCount(0);
+  const ago = (last: string) => page.evaluate((t) => localStorage.setItem("visit", JSON.stringify({ last: Date.parse(t), since: null })), last);
+  await ago("2026-12-19T00:00:00Z");
+  await page.reload();
+  await expect(page.locator(".new")).toHaveCount(7);
+  await page.reload();
+  await expect(page.locator(".new"), "tải lại trong lúc đọc thì vẫn còn nhãn").toHaveCount(7);
+  await ago("2026-12-20T12:00:00Z");
+  await page.reload();
+  await expect(page.locator(".lead-tile h2")).toBeVisible();
+  await expect(page.locator(".new")).toHaveCount(0);
+});
+
+test("cuối trang đọc có tin liên quan", async ({ page }) => {
+  await page.goto("/tin/tin-p2");
+  const related = page.getByRole("region", { name: "Tin liên quan" });
+  await expect(related.getByRole("article")).toHaveCount(4);
+  await expect(related.getByRole("link", { name: "Tin mẫu Việt Nam về nguồn cung" })).toHaveCount(0);
+  await related.getByRole("link").first().click();
+  await expect(page).not.toHaveURL(/tin-p2/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});

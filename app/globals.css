@@ -59,6 +59,7 @@ input, select, textarea, .button { font: inherit; color: inherit; background: va
 .card p { margin: 0 0 .5rem; }
 .meta { display: flex; flex-wrap: wrap; gap: .25rem .875rem; font-size: .875rem; color: var(--muted); }
 .top { color: var(--accent); }
+.new { padding: 0 .5rem; border-radius: 6px; background: var(--accent); color: var(--on-accent); }
 .warn { padding: 0 .5rem; border-radius: 6px; background: color-mix(in srgb, var(--alert) 14%, transparent); color: var(--alert); }
 .listen { display: inline-flex; flex-wrap: wrap; align-items: center; }
 .listen span:not(:empty) { margin-left: .5rem; }
@@ -107,6 +108,8 @@ html:has(.bulk) { scroll-padding-block: 1rem 9.5rem; }
 .home .why { margin: 1.25rem 0; padding: 1.25rem; border-color: var(--accent); }
 .why h2 { margin: 0 0 .5rem; color: var(--accent); }
 .why p { margin: 0; max-width: 34rem; font-size: 1.125rem; line-height: 1.6; }
+.related { margin: 2.5rem 0 2rem; }
+.related > h2 { margin: 0 0 .75rem; }
 .story .sources { list-style: none; }
 .story .sources a { display: block; font-weight: 600; line-height: 1.45; margin-bottom: .25rem; }
 

@@ -109,3 +109,17 @@ export function sourceNames(s: Story): string[] {
 export function speechText(s: Pick<Story, "title" | "summary" | "why_it_matters">): string {
   return `${s.title}. ${s.summary} Vì sao quan trọng: ${s.why_it_matters}`;
 }
+
+type Linkable = Pick<Story, "id" | "topic" | "region" | "organizations">;
+
+/** Tin cùng chủ đề hoặc cùng đơn vị, sát nhất trước; điểm bằng nhau thì giữ thứ tự mới trước. Chỉ cùng khu vực thì chưa tính là liên quan. */
+export function relatedTo<T extends Linkable>(story: Linkable, others: T[], size = 4): T[] {
+  const orgs = new Set(story.organizations);
+  return others
+    .filter((o) => o.id !== story.id)
+    .map((o) => ({ o, link: (o.topic === story.topic ? 3 : 0) + 2 * new Set(o.organizations.filter((n) => orgs.has(n))).size, near: o.region === story.region ? 1 : 0 }))
+    .filter(({ link }) => link > 0)
+    .sort((a, b) => b.link + b.near - a.link - a.near)
+    .slice(0, size)
+    .map(({ o }) => o);
+}

@@ -2,11 +2,12 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { supabaseKey, supabaseUrl } from "./env";
-import { STORY_COLUMNS, TOP_PRIORITY, type Filters, type Story } from "./news";
+import { relatedTo, STORY_COLUMNS, TOP_PRIORITY, type Filters, type Story } from "./news";
 
 export const STORIES_TAG = "stories";
 export const PAGE_SIZE = 30;
 const PANEL_SIZE = 5;
+const RELATED_POOL = 100;
 
 /** Client ẩn danh: RLS chỉ trả về tin đã đăng. Lưu cache 5 phút, trừ khi tìm kiếm. */
 function publicClient(cached: boolean) {
@@ -75,3 +76,13 @@ export const getStory = cache(async (slug: string): Promise<Story | null> => {
   if (error) throw new Error(`Không đọc được tin: ${error.message}`);
   return data;
 });
+
+/** Chọn trong 100 tin mới nhất. Lỗi ở đây không được làm hỏng trang đọc, nên chỉ bỏ mục này. */
+export async function relatedStories(story: Story): Promise<Story[]> {
+  const { data, error } = await latest(true).limit(RELATED_POOL).overrideTypes<Story[], { merge: false }>();
+  if (error) {
+    console.error("Không đọc được tin liên quan", error.message);
+    return [];
+  }
+  return relatedTo(story, data);
+}

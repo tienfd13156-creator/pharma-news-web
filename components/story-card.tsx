@@ -1,12 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MoleculeCanvas } from "@/components/molecule-canvas";
+import { NewBadge } from "@/components/new-badge";
 import { figureImage, figureOf, type Figure } from "@/lib/figures";
 import { formatDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
 
-export function StoryMeta({ story, day, source }: { story: Story; day?: string; source?: string }) {
+export function StoryMeta({ story, day, source, badge }: { story: Story; day?: string; source?: string; badge?: boolean }) {
   return (
     <p className="meta">
+      {badge && <NewBadge at={postedAt(story)} />}
       {story.priority === TOP_PRIORITY && <strong className="top">Nổi bật</strong>}
       <span>{REGIONS[story.region]}</span>
       {story.topic === "recall_safety" ? <strong className="warn">{TOPICS[story.topic]}</strong> : <span>{TOPICS[story.topic]}</span>}
@@ -16,6 +18,7 @@ export function StoryMeta({ story, day, source }: { story: Story; day?: string; 
   );
 }
 
+const postedAt = (s: Story) => s.published_at ?? s.created_at;
 const shortDay = (s: Story) => formatDay(storyDay(s)).split(", ")[1].slice(0, 5);
 const href = (s: Story) => `/tin/${encodeURIComponent(s.slug)}`;
 
@@ -38,7 +41,7 @@ export function LeadTile({ story }: { story: Story }) {
       <div className="tile-text">
         <TileTitle story={story} />
         <p className="teaser">{story.summary}</p>
-        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} />
+        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} badge />
       </div>
     </article>
   );
@@ -50,7 +53,7 @@ function StoryTile({ story, figure }: { story: Story; figure: Figure }) {
       <div className="art"><Image src={figureImage(figure, story.slug)} alt="" width={480} height={360} unoptimized /></div>
       <div className="tile-text">
         <TileTitle story={story} />
-        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} />
+        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} badge />
       </div>
     </article>
   );
@@ -79,7 +82,7 @@ export function PanelTile({ id, title, stories, more }: { id: string; title: str
         {stories.map((s) => (
           <li key={s.id}>
             <Link href={href(s)}>{s.title}</Link>
-            <span className="meta"><span>{REGIONS[s.region]}</span><time dateTime={storyDay(s)}>{shortDay(s)}</time></span>
+            <span className="meta"><NewBadge at={postedAt(s)} /><span>{REGIONS[s.region]}</span><time dateTime={storyDay(s)}>{shortDay(s)}</time></span>
           </li>
         ))}
       </ul>
