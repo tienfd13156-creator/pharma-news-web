@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { StoryMeta, Title } from "@/components/story-card";
+import { StoryMeta } from "@/components/story-card";
+import { Title } from "@/components/title";
 import { formatDay, isStatus, STATUSES, STORY_COLUMNS, storyDay, type Status, type Story } from "@/lib/news";
 import { logout } from "./actions";
 import { ReviewDesk } from "./bulk";

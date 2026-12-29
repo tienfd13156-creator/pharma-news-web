@@ -20,8 +20,11 @@ function readSince(): number | null {
 
 const none = () => () => {};
 
+/** Mốc của lần ghé trước; null khi chưa biết hoặc mới vào lần đầu. */
+export const useSince = () => useSyncExternalStore(none, readSince, () => null);
+
 /** Nhãn cho tin đăng sau lần ghé trước. Lần đầu vào web thì không gắn nhãn tin nào. */
 export function NewBadge({ at }: { at: string }) {
-  const from = useSyncExternalStore(none, readSince, () => null);
+  const from = useSince();
   return from !== null && Date.parse(at) > from ? <strong className="new">Mới</strong> : null;
 }

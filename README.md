@@ -77,6 +77,7 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 - Tin chính là tin "Nổi bật" mới nhất. Bảng "Thu hồi & an toàn" và bảng "Nổi bật" hiện tối đa 5 tin mỗi bảng, phần còn lại là tin mới nhất. Trong một trang, mỗi tin chỉ hiện một lần.
 - Mỗi trang 30 tin. Màu nền hình theo nhóm chủ đề: pháp lý và đăng ký xanh dương, chất lượng và cung ứng xanh lơ, phê duyệt và nghiên cứu tím, kinh doanh và giá vàng, thu hồi đỏ.
 - Nhãn "Mới" gắn vào tin đăng sau lần ghé trước (nghỉ quá 30 phút là một lần ghé mới). Mốc này chỉ lưu trên trình duyệt của người đọc; lần đầu vào web thì chưa có nhãn.
+- "Điểm tin nhanh" trên trang chủ mở 7 thẻ: tin đăng sau lần ghé trước lên đầu, rồi tới tin quan trọng. Người đọc tự chuyển bằng nút, phím mũi tên hoặc vuốt; thẻ không tự chạy.
 - Cuối trang đọc có tối đa 4 tin liên quan: cùng chủ đề hoặc cùng đơn vị, chọn trong 100 tin mới nhất.
 
 ## Giao diện

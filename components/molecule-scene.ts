@@ -224,8 +224,9 @@ export function startScene(host: HTMLElement): () => void {
     host.toggleAttribute("data-morph", t < 1); // ẩn tên hình để nguyên tử không bay ngang sau chữ
     if (!still) wake();
   }
+  const covered = () => !host.closest("dialog") && document.querySelector("dialog[open]") !== null;
   function wake() {
-    if (!frame && seen && !document.hidden) frame = requestAnimationFrame(draw);
+    if (!frame && seen && !covered() && !document.hidden) frame = requestAnimationFrame(draw);
   }
   const onVisible = () => { last = performance.now(); wake(); };
 
@@ -241,6 +242,7 @@ export function startScene(host: HTMLElement): () => void {
   calm.addEventListener("change", wake);
   addEventListener("pointermove", onPointer, { passive: true });
   document.addEventListener("visibilitychange", onVisible);
+  document.addEventListener("close", onVisible, true); // đóng Điểm tin nhanh thì vẽ tiếp
   host.append(canvas);
   paint();
 
@@ -254,6 +256,7 @@ export function startScene(host: HTMLElement): () => void {
     calm.removeEventListener("change", wake);
     removeEventListener("pointermove", onPointer);
     document.removeEventListener("visibilitychange", onVisible);
+    document.removeEventListener("close", onVisible, true);
     medicine.dispose();
     atoms.dispose();
     bonds.dispose();

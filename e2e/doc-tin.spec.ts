@@ -172,3 +172,53 @@ test("cuối trang đọc có tin liên quan", async ({ page }) => {
   await expect(page).not.toHaveURL(/tin-p2/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
+
+test("điểm tin nhanh: chuyển thẻ bằng nút, phím và vuốt, rồi mở bài", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await sceneReady(page);
+  const open = page.getByRole("button", { name: "Điểm tin nhanh" });
+  await open.click();
+  const box = page.getByRole("dialog", { name: "Điểm tin nhanh" });
+  await expect(box.locator(".specimen[data-ready] canvas")).toHaveCount(1, { timeout: 20_000 });
+  await expect(box.getByRole("heading", { level: 2 })).toHaveText("Tin mẫu nổi bật");
+  await expect(box.getByRole("button", { name: "Tin trước" })).toBeDisabled();
+  await expect(box.getByRole("button", { name: "Tin tiếp" })).toBeFocused();
+  await expectNoSideways(page);
+  await expectTall(page);
+  await box.getByRole("button", { name: "Tin tiếp" }).click();
+  await expect(box.getByText("Tin 2/7")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(box.getByText("Tin 3/7")).toBeVisible();
+  await page.keyboard.press("ArrowLeft");
+  await expect(box.getByText("Tin 2/7")).toBeVisible();
+  if (isMobile) {
+    await box.locator(".digest-text").evaluate((e) => {
+      const at = (clientX: number) => new Touch({ identifier: 1, target: e, clientX, clientY: 400 });
+      e.dispatchEvent(new TouchEvent("touchstart", { bubbles: true, touches: [at(300)], changedTouches: [at(300)] }));
+      e.dispatchEvent(new TouchEvent("touchend", { bubbles: true, touches: [], changedTouches: [at(120)] }));
+    });
+    await expect(box.getByText("Tin 3/7")).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  await expect(box).toHaveCount(0);
+  await expect(open).toBeFocused();
+
+  await open.click();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");
+  await box.getByRole("button", { name: "Xong" }).click();
+  await expect(box).toHaveCount(0);
+  await open.click();
+  await box.getByRole("link", { name: "Đọc đầy đủ và xem nguồn" }).click();
+  await expect(page).toHaveURL(/tin-p1/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tin mẫu nổi bật");
+});
+
+test("thanh trên đầu trang không tràn ở các bề rộng máy tính", async ({ page, isMobile }) => {
+  test.skip(isMobile, "chỉ xét màn hình rộng");
+  for (const width of [1152, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto("/");
+    const [button, toggle] = await Promise.all([page.locator(".digest-open").boundingBox(), page.locator(".toggle").boundingBox()]);
+    expect(button!.x + button!.width, `bề rộng ${width}`).toBeLessThanOrEqual(toggle!.x);
+  }
+});

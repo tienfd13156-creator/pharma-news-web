@@ -53,3 +53,13 @@ export function figureOf(s: Pick<Story, "title" | "summary" | "region" | "topic"
   const usual = s.region === "vietnam" ? "tablet" : "capsule";
   return usual !== previous ? usual : usual === "tablet" ? "capsule" : "tablet";
 }
+
+const MOLECULES: Figure[] = ["artemisinin", "aspirin", "penicillin"];
+
+/** Hình khác vẫn hợp với tin, dùng khi hai thẻ liền nhau trùng hình. Tin nêu đích danh hoạt chất hoặc dạng thuốc thì giữ nguyên. */
+export function otherFigure(s: Parameters<typeof figureOf>[0], figure: Figure): Figure {
+  const i = MOLECULES.indexOf(figure);
+  if (i < 0) return figureOf(s, figure);
+  const named = /aspirin|penicil|artemisinin|artesunat/.test(`${s.title}. ${s.summary}`.toLowerCase());
+  return named ? figure : MOLECULES[(i + 1) % MOLECULES.length];
+}

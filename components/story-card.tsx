@@ -1,14 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Digest } from "@/components/digest";
 import { NewBadge } from "@/components/new-badge";
 import { Specimen } from "@/components/specimen";
-import { figureImage, figureOf, type Figure } from "@/lib/figures";
+import { Title } from "@/components/title";
+import type { DigestCard } from "@/lib/digest";
+import { figureImage, figureOf, otherFigure, type Figure } from "@/lib/figures";
 import { formatDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
-
-/** Tiêu đề tin; cụm có gạch nối như 63/2026/TT-BYT hay GLP-1 luôn nằm trọn trên một dòng. */
-export function Title({ text }: { text: string }) {
-  return text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whole">{part}</span> : part));
-}
 
 export function StoryMeta({ story, day, source, badge }: { story: Story; day?: string; source?: string; badge?: boolean }) {
   return (
@@ -70,6 +68,17 @@ export function StoryTiles({ stories, after }: { stories: Story[]; after?: Story
   return <>{tiles}</>;
 }
 
+function digestCard(s: Story): DigestCard {
+  const figure = figureOf(s);
+  return {
+    slug: s.slug, title: s.title, why: s.why_it_matters, topic: TOPICS[s.topic], recall: s.topic === "recall_safety", region: REGIONS[s.region],
+    day: shortDay(s), source: sourceLabel(s), at: Date.parse(postedAt(s)), figure, other: otherFigure(s, figure),
+  };
+}
+
+/** `stories` xếp theo mức quan trọng. */
+export const DigestButton = ({ stories }: { stories: Story[] }) => <Digest cards={stories.map(digestCard)} />;
+
 /** Bảng nhiều tiêu đề trong một ô cao. */
 export function PanelTile({ id, title, stories, more }: { id: string; title: string; stories: Story[]; more?: string }) {
   if (!stories.length) return null;
@@ -77,7 +86,7 @@ export function PanelTile({ id, title, stories, more }: { id: string; title: str
     <section className={`tile panel panel-${id}${stories.length > 2 ? "" : " short"}`} aria-labelledby={id}>
       <div className="panel-head">
         <h2 id={id}>{title}</h2>
-        {more && <Link href={more}>Xem tất cả</Link>}
+        {more && <Link href={more} aria-label={`Tất cả tin ${title}`}>Tất cả</Link>}
       </div>
       <ul>
         {stories.map((s) => (
