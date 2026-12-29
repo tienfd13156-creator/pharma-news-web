@@ -15,8 +15,6 @@ export function Listen({ texts, label }: { texts: string[]; label: string }) {
     if (run.current) window.speechSynthesis.cancel();
   }, []);
 
-  if (!supported) return null;
-
   function stop() {
     run.current++;
     window.speechSynthesis.cancel();
@@ -45,7 +43,8 @@ export function Listen({ texts, label }: { texts: string[]; label: string }) {
   }
 
   return (
-    <span className="listen">
+    // Chưa biết máy có giọng đọc hay không thì vẫn giữ chỗ, để nút hiện ra không đẩy chữ.
+    <span className="listen" style={supported ? undefined : { visibility: "hidden" }}>
       <button type="button" className="button" onClick={playing ? stop : start}>{playing ? "Dừng đọc" : label}</button>
       <span role="status" className="muted small">{message}</span>
     </span>

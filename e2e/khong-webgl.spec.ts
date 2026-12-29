@@ -7,4 +7,5 @@ test("máy không có WebGL vẫn đọc được tin", async ({ page }) => {
   await page.goto("/");
   await failed;
   await expect(page.getByRole("link", { name: "Tin mẫu nổi bật" })).toBeVisible();
+  await expect(page.locator(".specimen").first(), "không để lại khung trống").toBeHidden();
 });

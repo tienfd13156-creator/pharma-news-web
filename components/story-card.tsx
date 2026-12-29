@@ -1,52 +1,61 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { formatDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
 
-export function StoryMeta({ story, day, hideRegion, source }: { story: Story; day?: string; hideRegion?: boolean; source?: string }) {
+/** Tiêu đề tin; cụm có cả số và gạch nối như 63/2026/TT-BYT hay GLP-1 luôn nằm trọn trên một dòng. */
+export function Title({ text }: { text: string }) {
+  return text.split(/(\S*(?:\d\S*-|-\S*\d)\S*)/).map((part, i) => (i % 2 ? <span key={i} className="whole">{part}</span> : part));
+}
+
+type Hidden = { hideRegion?: boolean; hideTop?: boolean };
+
+export function StoryMeta({ story, day, source, hideRegion, hideTop }: { story: Story; day?: string; source?: string } & Hidden) {
   return (
     <p className="meta">
-      {story.priority === TOP_PRIORITY && <strong className="top">Nổi bật</strong>}
-      {!hideRegion && <span>{REGIONS[story.region]}</span>}
+      {story.priority === TOP_PRIORITY && !hideTop && <strong className="top">Nổi bật</strong>}
       {story.topic === "recall_safety" ? <strong className="warn">{TOPICS[story.topic]}</strong> : <span>{TOPICS[story.topic]}</span>}
+      {!hideRegion && <span>{REGIONS[story.region]}</span>}
       {day && <time dateTime={storyDay(story)}>{day}</time>}
       {source && <span>{source}</span>}
     </p>
   );
 }
 
-const shortDay = (s: Story) => formatDay(storyDay(s)).split(", ")[1].slice(0, 5);
 const href = (s: Story) => `/tin/${encodeURIComponent(s.slug)}`;
+
+function ShortDay({ story }: { story: Story }) {
+  const day = storyDay(story);
+  return <time dateTime={day}>{formatDay(day).split(", ")[1].slice(0, 5)}</time>;
+}
 
 function sourceLabel(story: Story) {
   const names = sourceNames(story);
   return names.length > 1 ? `${names[0]} +${names.length - 1} nguồn` : names[0];
 }
 
-/** Một tin chính thật to, các tin còn lại xếp thành danh sách gọn. Chạm vào đâu cũng mở trang đọc đầy đủ. */
-export function StoryList({ stories, lead = true, showDay, hideRegion }: { stories: Story[]; lead?: boolean; showDay?: boolean; hideRegion?: boolean }) {
-  const [first, rest] = lead ? [stories[0], stories.slice(1)] : [undefined, stories];
+/** Một trang giấy trắng: tin chính chữ to ở đầu, các tin còn lại xếp thành dòng. Chạm vào đâu trong tin cũng mở trang đọc. */
+export function StoryList({ stories, lead = true, showDay, children, ...hidden }: { stories: Story[]; lead?: boolean; showDay?: boolean; children?: ReactNode } & Hidden) {
   return (
-    <>
-      {first && (
-        <article className="card lead-story rise">
-          <StoryMeta story={first} hideRegion={hideRegion} day={showDay ? shortDay(first) : undefined} />
-          <h3><Link href={href(first)}>{first.title}</Link></h3>
-          <p className="teaser">{first.summary}</p>
-          <p className="card-foot small">
-            <span className="muted">{sourceLabel(first)}</span>
+    <div className={showDay ? "sheet dated" : "sheet"}>
+      {stories.map((s, i) => lead && i === 0 ? (
+        <article key={s.id} className="lead-story">
+          <StoryMeta story={s} {...hidden} />
+          {showDay && <ShortDay story={s} />}
+          <h3><Link href={href(s)}><Title text={s.title} /></Link></h3>
+          <p className="teaser">{s.summary}</p>
+          <p className="foot">
+            <span>{sourceLabel(s)}</span>
             <span className="go" aria-hidden="true">Đọc tiếp</span>
           </p>
         </article>
-      )}
-      {rest.length > 0 && (
-        <div className="card list rise">
-          {rest.map((s) => (
-            <article key={s.id}>
-              <h3><Link href={href(s)}>{s.title}</Link></h3>
-              <StoryMeta story={s} hideRegion={hideRegion} day={showDay ? shortDay(s) : undefined} source={sourceLabel(s)} />
-            </article>
-          ))}
-        </div>
-      )}
-    </>
+      ) : (
+        <article key={s.id}>
+          <h3><Link href={href(s)}><Title text={s.title} /></Link></h3>
+          <StoryMeta story={s} source={sourceLabel(s)} {...hidden} />
+          {showDay && <ShortDay story={s} />}
+        </article>
+      ))}
+      {children}
+    </div>
   );
 }

@@ -57,12 +57,21 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 - `priority = 1` được hiểu là quan trọng nhất và gắn nhãn "Nổi bật".
 - Nút "Nghe" dùng giọng đọc có sẵn trên thiết bị; máy không có giọng tiếng Việt sẽ báo cho người dùng.
 
-## Giao diện 3D
+## Giao diện
+
+Trình bày tin theo tinh thần tờ hướng dẫn sử dụng thuốc:
+
+- Chữ Radio Canada (`app/layout.tsx`), vì chữ I, l và số 1 khác hẳn nhau, dễ đọc số lô và số đăng ký.
+- Màu nào cũng có việc: xanh dương để bấm và định hướng, đỏ chỉ dành cho thu hồi và lỗi, vàng và xanh lá chỉ là trạng thái ở `/admin`. Các màu nằm ở đầu `app/globals.css`, cả sáng lẫn tối.
+- Không đặt gì phía sau chữ. Hình 3D nằm trong khung riêng, có ghi tên và công thức.
+- Màn hình rộng xếp ba cột: chủ đề, tin, hình. Điện thoại xếp một cột.
+
+Hình 3D:
 
 - `components/molecule-scene.ts` vẽ bằng Three.js; `molecule-data.ts` là tọa độ 3D của aspirin, artemisinin và penicillin G; `medicine.ts` dựng viên nang, viên nén và lọ thuốc tiêm.
 - `figureOf` trong `lib/figures.ts` chọn hình: tin nói về hoạt chất, nguyên liệu thì dùng phân tử; nói về thuốc thì dùng hình thuốc.
-- Phần tử có class `stage` và `data-figure` quyết định hình nào hiện khi cuộn tới.
-- Three.js tải sau phần chữ. Tab ẩn thì dừng vẽ; máy bật "giảm chuyển động" thấy hình tĩnh; máy không có WebGL chỉ thấy nền trơn.
+- Mỗi khung `Specimen` là một chỗ đặt hình; cuộn tới khung nào thì hình đổi và bay sang khung đó. Nguyên tử tô theo quy ước CPK: cacbon xám, oxy đỏ, nitơ xanh, lưu huỳnh vàng, hydro trắng.
+- Three.js tải sau phần chữ. Tab ẩn thì dừng vẽ; máy bật "giảm chuyển động" thấy hình tĩnh; máy không có WebGL thì ẩn luôn khung hình.
 - Sáng/tối theo máy, đổi bằng nút trên đầu trang.
 
 ## Duyệt nhiều tin

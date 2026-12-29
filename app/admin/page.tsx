@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { MoleculeCanvas } from "@/components/molecule-canvas";
-import { StoryMeta } from "@/components/story-card";
+import { StoryMeta, Title } from "@/components/story-card";
 import { formatDay, isStatus, STATUSES, STORY_COLUMNS, storyDay, type Status, type Story } from "@/lib/news";
 import { logout } from "./actions";
 import { ReviewDesk } from "./bulk";
@@ -42,7 +41,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <label className="pick"><input type="checkbox" name="ids" value={s.id} form="bulk" />Chọn tin này</label>
           )}
           <StoryMeta story={s} day={formatDay(storyDay(s))} />
-          <h2>{s.title}</h2>
+          <h2><Title text={s.title} /></h2>
           <p className="teaser">{s.summary}</p>
           <details className="full">
             <summary>Đọc đầy đủ và {s.articles.length} nguồn</summary>
@@ -61,8 +60,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       ));
 
   return (
-    <main className="home stage admin" data-figure="aspirin">
-      <MoleculeCanvas />
+    <main className="admin">
       <div className="row between">
         <h1>Duyệt tin</h1>
         <form action={logout}><button className="button">Đăng xuất</button></form>
@@ -74,7 +72,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </p>
       <nav className="tabs" aria-label="Trạng thái">
         {(Object.keys(STATUSES) as Status[]).map((s) => (
-          <Link key={s} href={`/admin?trang_thai=${s}`} aria-current={s === status ? "page" : undefined}>
+          <Link key={s} href={`/admin?trang_thai=${s}`} aria-current={s === status ? "page" : undefined} data-status={s}>
             {STATUSES[s]}
           </Link>
         ))}

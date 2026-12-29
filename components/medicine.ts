@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, CapsuleGeometry, CylinderGeometry, type BufferGeometry, Group, LatheGeometry, type Material, Mesh, MeshPhysicalMaterial,
+  CapsuleGeometry, CylinderGeometry, type BufferGeometry, Group, LatheGeometry, type Material, Mesh, MeshPhysicalMaterial,
   SphereGeometry, Vector2, Vector3,
 } from "three";
 
@@ -21,6 +21,7 @@ export function createMedicine() {
     const mesh = new Mesh(geometry, material);
     mesh.position.y = y;
     to.add(mesh);
+    return mesh;
   };
 
   // Viên nang: nắp đục úp lên thân trong nhìn thấy hạt.
@@ -30,12 +31,13 @@ export function createMedicine() {
   add(capsule, new CapsuleGeometry(1.82, 5.4, 16, 48), clear, -0.1);
   capsule.rotation.z = -0.65;
 
-  // Viên nén: hai mặt phẳng vát cạnh, có rãnh bẻ.
+  // Viên nén hai mặt lồi: hai nửa úp quanh một lõi sẫm hơn, khe hở giữa hai nửa là rãnh bẻ.
   const tablet = new Group();
-  const side = [[0, 1], [2.8, 1], [3.2, 0.86], [3.44, 0.62], [3.5, 0.4]];
+  const face = Array.from({ length: 9 }, (_, i) => [i * 0.36, 1.1 - 0.3 * (i / 8) ** 2]);
+  const side = [...face, [3.2, 0.66], [3.42, 0.48], [3.5, 0.26]];
   const outline = [...side, ...side.map(([x, y]) => [x, -y]).reverse()].map(([x, y]) => new Vector2(x, y)).reverse();
-  add(tablet, new LatheGeometry(outline, 72), pill);
-  add(tablet, new BoxGeometry(5.6, 0.04, 0.2), score, 1);
+  for (const s of [1, -1]) add(tablet, new LatheGeometry(outline, 48, (-s * Math.PI) / 2, Math.PI), pill).position.z = s * 0.07;
+  add(tablet, new LatheGeometry(outline, 48), score).scale.set(0.97, 0.9, 0.97);
   tablet.rotation.set(0.95, 0, -0.35);
 
   // Lọ thuốc tiêm: thủy tinh, nắp nhôm, bột ở đáy.
@@ -43,6 +45,7 @@ export function createMedicine() {
   const wall = [[0, -4], [2.1, -4], [2.3, -3.8], [2.3, 1.2], [2.05, 1.8], [1.15, 2.4], [1.05, 3.1]];
   add(vial, new LatheGeometry(wall.map(([x, y]) => new Vector2(x, y)), 64), glass);
   add(vial, new CylinderGeometry(2.33, 2.33, 2, 64, 1, true), label, -0.4);
+  add(vial, new CylinderGeometry(2.34, 2.34, 0.4, 64, 1, true), shell, -1.1);
   add(vial, new CylinderGeometry(1.4, 1.4, 1, 48), metal, 3.4);
   add(vial, new CylinderGeometry(1.45, 1.45, 0.35, 48), shell, 4.05);
   vial.rotation.z = 0.14;
@@ -66,7 +69,7 @@ export function createMedicine() {
     }),
     paint(c: MedicineColors) {
       shell.color.set(c.shell);
-      clear.color.set(c.label);
+      clear.color.set(c.glass);
       pill.color.set(c.pill);
       score.color.set(c.score);
       label.color.set(c.label);

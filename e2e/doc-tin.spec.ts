@@ -15,7 +15,7 @@ test("trang chủ có đủ ba mục và phân tử 3D", async ({ page }) => {
   // Chuyển trang khi hình đang chuyển động: nền 3D vẫn chạy tiếp, không lỗi.
   await page.getByRole("navigation", { name: "Khu vực" }).getByRole("link", { name: "Thế giới" }).click();
   await expect(page).toHaveURL(/khu_vuc=world/);
-  await expect(page.locator(".stage")).toHaveCount(1);
+  await expect(page.locator(".specimen")).toHaveCount(1);
   await sceneReady(page);
   await page.waitForTimeout(1000);
   expect(errors).toEqual([]);
@@ -27,13 +27,39 @@ test("tin đầu tiên ló ra ngay màn hình đầu", async ({ page }) => {
 });
 
 test("hình 3D theo nội dung tin", async ({ page }) => {
+  const frame = page.locator(".specimen");
   await page.goto("/tin/tin-p6");
-  await expect(page.locator(".stage")).toHaveAttribute("data-figure", "tablet");
-  await expect(page.locator(".specimen")).toHaveText("Viên nén");
+  await expect(frame).toHaveAttribute("data-figure", "tablet");
+  await expect(frame).toHaveText("Viên nén");
   await sceneReady(page);
   await page.goto("/tin/tin-p7");
-  await expect(page.locator(".stage")).toHaveAttribute("data-figure", "penicillin");
-  await expect(page.locator(".specimen")).toContainText("Penicillin G");
+  await expect(frame).toHaveAttribute("data-figure", "penicillin");
+  await expect(frame).toContainText("Penicillin G");
+});
+
+test("hình theo mục đang đọc, không khung hình nào đè lên chữ", async ({ page }) => {
+  await page.goto("/");
+  await sceneReady(page);
+  const frames = page.locator(".specimen");
+  await expect(frames).toHaveCount(3);
+  for (const [i, id] of ["top", "vietnam", "world"].entries()) {
+    // Đưa đầu mục lên gần giữa màn hình, lúc hình đã nằm yên trong khung của mục đó.
+    await page.evaluate((v) => scrollBy(0, document.getElementById(v)!.closest("section")!.getBoundingClientRect().top - innerHeight * 0.45), id);
+    await expect(page.locator(".specimen:not([data-away])")).toHaveCount(1);
+    await expect(frames.nth(i)).not.toHaveAttribute("data-away");
+    await expect(frames.nth(i).locator("canvas")).toHaveCount(1);
+    const covered = await page.evaluate(() => {
+      const text = [...document.querySelectorAll("h1, h2, h3, p, a, button, input, summary")].filter((e) => e.checkVisibility());
+      return [...document.querySelectorAll(".specimen")].flatMap((f) => {
+        const a = f.getBoundingClientRect();
+        return text.filter((e) => {
+          const b = e.getBoundingClientRect();
+          return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        }).map((e) => e.textContent);
+      });
+    });
+    expect(covered, `chữ nằm dưới khung hình khi đọc mục ${id}`).toEqual([]);
+  }
 });
 
 test("tin thu hồi có nhãn cảnh báo", async ({ page }) => {
@@ -49,11 +75,14 @@ test("bàn phím có lối tắt tới nội dung", async ({ page }) => {
   await expect(page.locator("#noi-dung")).toBeFocused();
 });
 
-test("bảng chủ đề hiện trọn 12 mục và tự đóng khi chọn", async ({ page }) => {
+test("bảng chủ đề hiện trọn 12 mục và tự đóng khi chọn", async ({ page }, { project }) => {
   await page.goto("/");
-  await page.locator(".topics summary").click();
+  // Máy tính luôn hiện sẵn bảng ở cột trái.
+  if (project.name === "dien-thoai") await page.locator(".topics summary").click();
   const items = page.locator(".topics nav a");
   await expect(items).toHaveCount(12);
+  await expect(items.last()).toBeVisible();
+  await expectTall(page);
   const cut = await items.evaluateAll((list) => list.filter((a) => {
     const r = a.getBoundingClientRect();
     return r.left < 0 || r.right > innerWidth || a.scrollWidth > a.clientWidth;
@@ -94,11 +123,11 @@ test("tìm kiếm", async ({ page }) => {
 test("đổi sáng tối và nhớ lựa chọn", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 40, 38)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(11, 23, 33)");
   await page.getByRole("button", { name: "Đổi giao diện" }).click();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 243, 244)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(241, 245, 248)");
   await page.reload();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 243, 244)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(241, 245, 248)");
 });
 
 test("bật giảm chuyển động thì phân tử đứng yên", async ({ page }) => {
