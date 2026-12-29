@@ -22,6 +22,7 @@ test("trang chủ có lưới tin, bảng thu hồi và phân tử 3D", async ({
   await sceneReady(page);
   await page.waitForTimeout(1000);
   expect(await canvas!.evaluate((c) => c.isConnected)).toBe(true);
+  await expect(page.locator(".specimen figcaption"), "đổi hình xong thì tên hình hiện lại").toHaveCSS("opacity", "1");
   expect(errors).toEqual([]);
 });
 

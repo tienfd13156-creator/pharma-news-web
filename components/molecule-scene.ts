@@ -221,6 +221,7 @@ export function startScene(host: HTMLElement): () => void {
     shape();
     renderer.render(scene, camera);
     host.toggleAttribute("data-ready", true);
+    host.toggleAttribute("data-morph", t < 1); // ẩn tên hình để nguyên tử không bay ngang sau chữ
     if (!still) wake();
   }
   function wake() {
@@ -259,6 +260,7 @@ export function startScene(host: HTMLElement): () => void {
     for (const d of [ball, stick, atomMat, bondMat, glow, env, halo.geometry, halo.material]) d.dispose();
     renderer.dispose();
     canvas.remove();
+    host.removeAttribute("data-morph");
     host.removeAttribute("data-ready");
   };
 }

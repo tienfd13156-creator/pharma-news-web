@@ -63,7 +63,8 @@ input, select, textarea, .button { font: inherit; color: var(--text); background
 .specimen img { width: 100%; height: auto; }
 .specimen canvas { width: 160%; aspect-ratio: 1; margin: -30%; opacity: 0; transition: opacity 1.2s; }
 .specimen[data-ready] canvas { opacity: 1; }
-.specimen figcaption { padding-top: 100%; color: var(--muted); font-size: .8125rem; line-height: 1.4; }
+.specimen figcaption { padding-top: 100%; color: var(--muted); font-size: .8125rem; line-height: 1.4; transition: opacity .2s; }
+.specimen[data-morph] figcaption { opacity: 0; }
 .specimen span { display: inline-block; margin-left: .5rem; }
 .specimen sub { font-size: .75em; line-height: 0; }
 
