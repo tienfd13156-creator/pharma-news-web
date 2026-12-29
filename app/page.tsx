@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { DigestButton, LeadTile, PanelTile, StoryTiles } from "@/components/story-card";
-import { filterHref, parseFilters, REGIONS, TOPICS, type Filters, type Region, type Topic } from "@/lib/news";
+import { DigestButton, LeadTile, PanelTile, StoryTiles, UpcomingRow } from "@/components/story-card";
+import { filterHref, parseFilters, REGIONS, TOPICS, type Filters, type Region, type Story, type Topic } from "@/lib/news";
 import { homeStories, listStories } from "@/lib/stories";
 
 /** Đủ dư để chọn 7 tin, ưu tiên tin mới. */
@@ -9,14 +9,17 @@ const DIGEST_POOL = 20;
 async function load(f: Filters, home: boolean) {
   if (home) return homeStories();
   const { stories: [lead, ...feed], hasNext } = await listStories(f);
-  return { lead, feed, hasNext, tops: [], recalls: [] };
+  return { lead, feed, hasNext, tops: [], recalls: [], upcoming: [] };
 }
+
+/** Tin nổi bật trước, kể cả tin nổi bật nằm ở bảng mốc áp dụng; mỗi tin một lần. */
+const digestPool = (stories: Story[]) => [...new Map(stories.map((s) => [s.id, s])).values()].sort((a, b) => a.priority - b.priority).slice(0, DIGEST_POOL);
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const f = parseFilters(await searchParams);
   const filtered = Boolean(f.region || f.topic || f.q);
   const home = !filtered && f.page === 1;
-  const { lead, tops, recalls, feed, hasNext } = await load(f, home);
+  const { lead, tops, recalls, upcoming, feed, hasNext } = await load(f, home);
 
   return (
     <main>
@@ -48,13 +51,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             ))}
           </nav>
         </details>
-        {home && lead && <DigestButton stories={[lead, ...tops, ...recalls, ...feed].slice(0, DIGEST_POOL)} />}
+        {home && lead && <DigestButton stories={digestPool([lead, ...tops, ...recalls, ...upcoming, ...feed])} />}
       </div>
 
       {lead ? (
         <div className="grid">
           <LeadTile story={lead} />
           <PanelTile id="tops" title="Nổi bật" stories={tops} />
+          <PanelTile id="upcoming" title="Sắp có hiệu lực" stories={upcoming} more="/hieu-luc" row={UpcomingRow} />
           <PanelTile id="recalls" title={TOPICS.recall_safety} stories={recalls} more={filterHref({ topic: "recall_safety" })} />
           <StoryTiles stories={feed} after={lead} />
         </div>

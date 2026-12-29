@@ -35,6 +35,7 @@ GitHub tự chạy tất cả mỗi khi đẩy code (`.github/workflows/kiem-tra
 
 ## Bật trang duyệt tin
 
+1. Cột mốc áp dụng (`supabase/migrations/20261230020000_effective_on.sql`) phải có trong database trước khi đưa bản web dùng nó lên `main`.
 1. Quyền duyệt tin (`supabase/migrations/20261227090000_admin_review.sql`) đã được thêm vào project `pharma-news` ngày 27/12/2026, không cần chạy lại.
 2. Trong Supabase, vào Authentication > Users > Add user, tạo tài khoản với email và mật khẩu.
 3. Cấp quyền trong SQL Editor, rồi đăng nhập tại `/admin`:
@@ -58,10 +59,11 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 
 ## Trang tin dạng lưới
 
-- Tin chính là tin "Nổi bật" mới nhất. Bảng "Thu hồi & an toàn" và bảng "Nổi bật" hiện tối đa 5 tin mỗi bảng, phần còn lại là tin mới nhất. Trong một trang, mỗi tin chỉ hiện một lần.
+- Tin chính là tin "Nổi bật" mới nhất. Bảng "Thu hồi & an toàn" và bảng "Nổi bật" hiện tối đa 5 tin mỗi bảng (dưới 3 tin nổi bật thì chúng nằm trong lưới), phần còn lại là tin mới nhất. Trong một trang, mỗi tin chỉ hiện một lần, trừ khi tin chính cũng nằm trong bảng "Sắp có hiệu lực".
 - Mỗi trang 30 tin. Màu nền hình theo nhóm chủ đề: pháp lý và đăng ký xanh dương, chất lượng và cung ứng xanh lơ, phê duyệt và nghiên cứu tím, kinh doanh và giá vàng, thu hồi đỏ.
 - Nhãn "Mới" gắn vào tin đăng sau lần ghé trước (nghỉ quá 30 phút là một lần ghé mới). Mốc này chỉ lưu trên trình duyệt của người đọc; lần đầu vào web thì chưa có nhãn.
 - "Điểm tin nhanh" trên trang chủ mở 7 thẻ: tin đăng sau lần ghé trước lên đầu, rồi tới tin quan trọng. Người đọc tự chuyển bằng nút, phím mũi tên hoặc vuốt; thẻ không tự chạy.
+- Bảng "Sắp có hiệu lực" hiện 5 văn bản gần ngày áp dụng nhất, lấy từ cột `effective_on`; đủ các mốc ở `/hieu-luc`. Agent điền cột này khi ghi tin, người duyệt sửa được ở `/admin`. Qua ngày áp dụng thì tin tự rời bảng.
 - Cuối trang đọc có tối đa 4 tin liên quan: cùng chủ đề hoặc cùng đơn vị, chọn trong 100 tin mới nhất.
 
 ## Giao diện

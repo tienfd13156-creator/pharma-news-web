@@ -3,7 +3,7 @@
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, sessionClient } from "@/lib/admin";
-import { isRegion, isStatus, isTopic, STATUSES, type Status } from "@/lib/news";
+import { isDay, isRegion, isStatus, isTopic, STATUSES, type Status } from "@/lib/news";
 import { STORIES_TAG } from "@/lib/stories";
 
 /** Một lần đổi trạng thái, đủ để làm ngược lại. */
@@ -35,15 +35,17 @@ export async function saveStory(_: FormState, form: FormData): Promise<FormState
   const supabase = await requireAdmin();
   const [title, summary, why] = [text(form, "title").replace(/\s+/g, " "), text(form, "summary"), text(form, "why_it_matters")];
   const [region, topic, status] = [text(form, "region"), text(form, "topic"), text(form, "status")];
+  const effective = text(form, "effective_on");
   const priority = Number(text(form, "priority"));
   if (!title || !summary || !why) return { error: "Tiêu đề, tóm tắt và lý do quan trọng không được để trống." };
   if (!isRegion(region) || !isTopic(topic) || !isStatus(status) || ![1, 2, 3].includes(priority))
     return { error: "Phân loại không hợp lệ." };
+  if (effective && !isDay(effective)) return { error: "Mốc áp dụng không phải là ngày hợp lệ." };
 
   // .select() để biết RLS có thật sự cho sửa hay không: bị chặn thì trả về 0 dòng.
   const { data, error } = await supabase
     .from("stories")
-    .update({ title, summary, why_it_matters: why, region, topic, status, priority })
+    .update({ title, summary, why_it_matters: why, region, topic, status, priority, effective_on: effective || null })
     .eq("id", text(form, "id"))
     .select("id");
   if (error || !data.length) {

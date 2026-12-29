@@ -52,6 +52,7 @@ export function ReviewForm({ story }: { story: Story }) {
                 {options({ 1: "1 - Nổi bật", 2: "2 - Bình thường", 3: "3 - Phụ" })}
               </select>
             </label>
+            <label>Mốc áp dụng (bỏ trống nếu không có)<input type="date" name="effective_on" min="2000-01-01" max="2099-12-31" defaultValue={story.effective_on ?? ""} /></label>
           </div>
           <button name="status" value={story.status} disabled={pending} className="button">Lưu thay đổi</button>
         </div>

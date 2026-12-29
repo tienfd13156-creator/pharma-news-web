@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanSearch, filterHref, parseFilters, relatedTo, storyDay } from "../lib/news.ts";
+import { byEffectiveDay, cleanSearch, countdown, filterHref, isDay, parseFilters, relatedTo, storyDay, today } from "../lib/news.ts";
 
 test("bỏ qua bộ lọc không hợp lệ", () => {
   assert.deepEqual(parseFilters({ khu_vuc: "toString", chu_de: "x", trang: "-2" }), {
@@ -30,4 +30,19 @@ test("tin liên quan: cùng chủ đề hoặc đơn vị, không gồm chính n
   const list = [me, s("region", "business", "world"), s("org", "business", "vietnam", ["FDA"]), s("topic", "approval", "vietnam"), s("both", "approval", "world", ["FDA"])];
   assert.deepEqual(relatedTo(me, list).map((o) => o.id), ["both", "topic", "org"]);
   assert.equal(relatedTo(me, list, 1).length, 1);
+});
+
+test("mốc áp dụng: đếm ngược theo ngày Việt Nam", () => {
+  assert.equal(today(new Date("2026-12-29T18:00:00Z")), "2026-12-30");
+  assert.equal(countdown("2027-03-01", "2026-12-30"), "còn 61 ngày");
+  assert.equal(countdown("2027-07-01", "2026-12-30"), "còn khoảng 6 tháng");
+  assert.equal(countdown("2026-12-31", "2026-12-30"), "còn 1 ngày");
+  assert.equal(countdown("2026-12-30", "2026-12-30"), "từ hôm nay");
+});
+
+test("mốc áp dụng: chỉ nhận ngày có thật và gom theo ngày", () => {
+  assert.deepEqual(["2027-03-01", "2027-02-30", "2027-13-01", "01/03/2027", ""].map(isDay), [true, false, false, false, false]);
+  const s = (id: string, effective_on: string | null) => ({ id, effective_on });
+  const list = [s("a", "2027-03-01"), s("b", "2027-03-01"), s("c", null), s("d", "2027-07-01")];
+  assert.deepEqual(byEffectiveDay(list).map(([day, l]) => [day, l.map((x) => x.id).join("")]), [["2027-03-01", "ab"], ["2027-07-01", "d"]]);
 });

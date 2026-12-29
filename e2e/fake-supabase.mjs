@@ -4,13 +4,15 @@ import http from "node:http";
 export const LONG = "Đây là đoạn tóm tắt dài dùng để kiểm tra chữ không bị che trên màn hình nhỏ. ".repeat(6).trim();
 const story = (id, region, topic, priority, title, status = "published", day = "2026-12-20") => ({
   id, slug: `tin-${id}`, title, summary: `${title}. ${LONG}`, why_it_matters: LONG, region, topic, priority, status,
-  organizations: ["Tổ chức mẫu"], news_date: day, published_at: null, created_at: `${day}T01:00:00Z`,
+  organizations: ["Tổ chức mẫu"], news_date: day, effective_on: null, published_at: null, created_at: `${day}T01:00:00Z`,
   articles: [{ id: `a-${id}`, title: "Bài nguồn mẫu", url: `https://example.com/${id}`, published_on: day, sources: { name: "Báo mẫu", domain: "example.com" } }],
 });
+// Mốc rất xa để phép thử không hỏng theo thời gian.
+const on = (s, effective_on) => ({ ...s, effective_on });
 const seed = () => [
   story("p1", "vietnam", "regulatory", 1, "Tin mẫu nổi bật"),
-  story("p2", "vietnam", "supply_chain", 2, "Tin mẫu Việt Nam về nguồn cung"),
-  story("p3", "vietnam", "gmp_quality", 2, "Tin mẫu Việt Nam về chất lượng"),
+  on(story("p2", "vietnam", "supply_chain", 2, "Tin mẫu Việt Nam về nguồn cung"), "2020-01-01"),
+  on(story("p3", "vietnam", "gmp_quality", 2, "Tin mẫu Việt Nam về chất lượng"), "2099-03-01"),
   story("p4", "world", "approval", 2, "Tin mẫu thế giới về phê duyệt"),
   story("p6", "vietnam", "recall_safety", 2, "Tin mẫu thu hồi một lô thuốc"),
   story("p7", "world", "other", 3, "Tin mẫu về nguyên liệu nhập khẩu"),
@@ -51,7 +53,8 @@ http.createServer(async (req, res) => {
     if (!f) return true;
     return f.startsWith("in.") ? f.slice(4, -1).split(",").includes(String(s[key])) : f === `eq.${s[key]}`;
   });
-  let rows = stories.filter(match);
+  const since = p.get("effective_on")?.replace("gte.", "");
+  let rows = stories.filter((s) => match(s) && (!since || (s.effective_on ?? "") >= since));
 
   if (req.method === "PATCH") {
     const change = JSON.parse(body);
@@ -63,6 +66,7 @@ http.createServer(async (req, res) => {
   const word = p.get("or")?.match(/ilike\.%(.*?)%/)?.[1].toLowerCase();
   if (word) rows = rows.filter((s) => `${s.title} ${s.summary}`.toLowerCase().includes(word));
   rows.sort((a, b) => b.news_date.localeCompare(a.news_date) || a.priority - b.priority);
+  if (since) rows.sort((a, b) => a.effective_on.localeCompare(b.effective_on));
   const total = rows.length;
   const from = Number(p.get("offset") ?? 0);
   rows = rows.slice(from, from + Number(p.get("limit") ?? 1000));
