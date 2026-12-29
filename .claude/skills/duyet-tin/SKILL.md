@@ -54,7 +54,7 @@ Tách tiêu đề, tóm tắt và "Vì sao quan trọng" của từng tin thành
 chưa đạt | <dữ kiện> | <nguồn viết gì, hoặc "không nguồn nào nhắc tới">
 ```
 
-Rồi xét tin theo [checklist.md](checklist.md).
+Dữ kiện chưa đạt thì tìm thêm ở trang của chính cơ quan liên quan: thấy thì thêm trang đó vào tin, không thấy thì sửa hoặc bỏ dữ kiện. Rồi xét tin theo [checklist.md](checklist.md).
 
 Xong khi mọi dữ kiện của mọi tin có một dòng, và mỗi tin có một trong ba kết quả.
 

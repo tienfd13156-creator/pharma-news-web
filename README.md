@@ -1,9 +1,10 @@
 # Pharma News
 
-Web đọc tin ngành dược Việt Nam và thế giới. Khi được gọi, agent tìm nguồn tin của Claude ghi tin vào Supabase (`pharma-news`) ở trạng thái nháp; người duyệt đăng tin tại `/admin`.
+Web đọc tin ngành dược Việt Nam và thế giới. Mỗi sáng, một agent tìm tin và ghi nháp vào Supabase (`pharma-news`), một agent khác đối chiếu từng tin nháp với nguồn rồi đăng, hoặc giữ lại để người duyệt quyết định tại `/admin`.
 
 ```
-/tim-nguon-tin -> Supabase (stories, articles, sources, runs) -> duyệt ở /admin -> web này
+6:00 /tim-nguon-tin -> tin nháp trong Supabase -> 7:00 /duyet-tin -> đạt: đăng lên web này
+                                                                  -> chưa đạt: giữ nháp kèm lý do, quyết định ở /admin
 ```
 
 ## Tìm tin mới
@@ -18,6 +19,21 @@ Hướng dẫn cho agent nằm trong `.claude/skills/tim-nguon-tin/`:
 - `nguon.mts`: script đọc các nguồn trong bảng và đọc nội dung một bài.
 
 Môi trường chạy phải cho phép các tên miền có trong `nguon-tin.md`.
+
+## Duyệt tin tự động
+
+Gõ `/duyet-tin` để duyệt mọi tin nháp chưa xem, hoặc `/duyet-tin chạy thử` để xem kết quả mà không ghi. Agent mở lại nguồn của từng tin rồi chọn một trong ba: đăng, sửa đúng theo nguồn rồi đăng, hoặc giữ nháp. Lý do và những chỗ đã sửa hiện ngay dưới tin ở `/admin`. Tin giữ lại chỉ được xem lại khi tin hoặc bài nguồn của nó thay đổi; tin từng đăng rồi gỡ về nháp thì agent không đụng tới.
+
+Hướng dẫn cho agent nằm trong `.claude/skills/duyet-tin/`:
+
+- `SKILL.md`: các bước và giới hạn.
+- `checklist.md`: 5 điều phải giữ nháp ngay và 8 mục phải đạt để được đăng.
+
+Agent chỉ đổi được tin qua hàm `internal.review_story`; mỗi lần duyệt có một dòng trong bảng `reviews`. Cả hai nằm trong `supabase/migrations/20261230000000_agent_review.sql`, đã thêm vào project `pharma-news` ngày 30/12/2026.
+
+## Lịch chạy hằng ngày
+
+Lịch 6:00 (tìm tin) và 7:00 (duyệt tin) nằm ở https://claude.ai/code/routines. Mỗi lịch phải được gắn connector Supabase thì mới đọc và ghi được tin. Tắt lịch 7:00 thì mọi tin nháp lại chờ duyệt tay.
 
 ## Chạy trên máy
 
@@ -53,7 +69,7 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 
 ## Quy ước
 
-- Đăng hoặc gỡ tin ở `/admin` có hiệu lực ngay. Sửa thẳng trong Supabase thì web cập nhật sau khoảng 5 phút.
+- Đăng hoặc gỡ tin ở `/admin` có hiệu lực ngay. Tin do agent đăng, hoặc sửa thẳng trong Supabase, thì web cập nhật sau khoảng 5 phút.
 - `priority = 1` được hiểu là quan trọng nhất và gắn nhãn "Nổi bật".
 
 ## Trang tin dạng lưới

@@ -6,6 +6,7 @@ import { formatDay, isStatus, STATUSES, STORY_COLUMNS, storyDay, type Status, ty
 import { logout } from "./actions";
 import { ReviewDesk } from "./bulk";
 import { ReviewForm } from "./review-form";
+import { Verdict, type Review } from "./verdict";
 
 export const metadata: Metadata = { title: "Duyệt tin", robots: { index: false } };
 
@@ -19,12 +20,14 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
   const [list, run] = await Promise.all([
     supabase
       .from("stories")
-      .select(STORY_COLUMNS, { count: "exact" })
+      .select(`${STORY_COLUMNS},reviews(verdict,note,changes,created_at)`, { count: "exact" })
       .eq("status", status)
       .order("created_at", { ascending: false })
       .order("id")
       .limit(LIMIT)
-      .overrideTypes<Story[], { merge: false }>(),
+      .order("created_at", { referencedTable: "reviews", ascending: false })
+      .limit(1, { referencedTable: "reviews" })
+      .overrideTypes<(Story & { reviews: Review[] })[], { merge: false }>(),
     supabase
       .from("runs")
       .select("started_at,status,stories_added,duplicates_skipped")
@@ -43,6 +46,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <StoryMeta story={s} day={formatDay(storyDay(s))} />
           <h2><Title text={s.title} /></h2>
           <p className="teaser">{s.summary}</p>
+          {s.reviews.map((r) => <Verdict key={r.created_at} review={r} />)}
           <details className="full">
             <summary>Đọc đầy đủ và {s.articles.length} nguồn</summary>
             <p>{s.summary}</p>
@@ -67,7 +71,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </div>
       <p className="muted">
         {run.data
-          ? `Lần chạy gần nhất: ${new Date(run.data.started_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}, ${run.data.stories_added} tin mới, ${run.data.duplicates_skipped} tin trùng.`
+          ? `Lần tìm tin gần nhất: ${new Date(run.data.started_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}, ${run.data.stories_added} tin mới, ${run.data.duplicates_skipped} tin trùng.`
           : run.error ? "Không đọc được nhật ký chạy." : "Chưa có lần chạy nào."}
       </p>
       <nav className="tabs" aria-label="Trạng thái">
