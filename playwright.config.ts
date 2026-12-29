@@ -24,8 +24,10 @@ export default defineConfig({
     launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
   },
   projects: [
-    { name: "dien-thoai", use: devices["Pixel 7"] },
+    { name: "dien-thoai", use: devices["Pixel 7"], testIgnore: /duyet-tin/ },
     { name: "may-tinh", use: devices["Desktop Chrome"], testIgnore: /duyet-tin/ },
+    // Đăng và gỡ tin làm đổi kho tin giả dùng chung, nên chạy sau khi các phép thử đọc tin đã xong.
+    { name: "duyet-tin", use: devices["Pixel 7"], testMatch: /duyet-tin/, dependencies: ["dien-thoai", "may-tinh"] },
   ],
   webServer: [
     { command: "node e2e/fake-supabase.mjs", url: `${API}/rest/v1/stories` },

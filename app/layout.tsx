@@ -1,16 +1,20 @@
-import type { Metadata } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Radio_Canada } from "next/font/google";
 import Link from "next/link";
 import { ThemeToggle } from "@/components/theme-toggle";
 import "./globals.css";
 
-const font = Be_Vietnam_Pro({ subsets: ["vietnamese", "latin"], weight: ["400", "600", "800"], variable: "--font" });
+// Chữ I, l và số 1 khác hẳn nhau, cần cho số lô và số đăng ký. Trục wdth để thu hẹp tiêu đề dài.
+const font = Radio_Canada({ subsets: ["vietnamese", "latin", "latin-ext"], axes: ["wdth"], variable: "--font" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "Pharma News", template: "%s | Pharma News" },
   description: "Tóm tắt tin ngành dược Việt Nam và thế giới mỗi ngày, luôn kèm nguồn gốc.",
 };
+
+/** Màu thanh trình duyệt trên điện thoại, trùng --brand trong globals.css. */
+export const viewport: Viewport = { themeColor: "#0a3556" };
 
 // Chạy trước khi vẽ để không nháy sai màu.
 const THEME = `try{const t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch{}`;
@@ -21,7 +25,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
       <body>
         <a className="skip button" href="#noi-dung">Tới nội dung</a>
-        <header className="site"><Link href="/">Pharma News</Link><ThemeToggle /></header>
+        <header className="site">
+          <Link href="/">
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+              <g transform="rotate(45 12 12)">
+                <path d="M7 11.4V6a5 5 0 0 1 10 0v5.4z" fill="currentColor" />
+                <path d="M7 12.6V18a5 5 0 0 0 10 0v-5.4z" fill="currentColor" opacity=".55" />
+              </g>
+            </svg>
+            Pharma News
+          </Link>
+          <ThemeToggle />
+        </header>
         <div id="noi-dung" tabIndex={-1}>{children}</div>
       </body>
     </html>

@@ -1,6 +1,6 @@
 import type { Region, Story, Topic } from "./news";
 
-/** Hình 3D ở nền. Tọa độ phân tử nằm ở components/molecule-data.ts; hình thuốc dựng trong components/medicine.ts. */
+/** Hình 3D. Tọa độ phân tử nằm ở components/molecule-data.ts; hình thuốc dựng trong components/medicine.ts. */
 export const FIGURES = {
   aspirin: { name: "Aspirin", formula: "C9H8O4" },
   artemisinin: { name: "Artemisinin", formula: "C15H22O5" },
@@ -14,8 +14,8 @@ export type Figure = keyof typeof FIGURES;
 
 const POSES = 3;
 
-/** Ảnh chụp sẵn của hình 3D cho các ô tin nhỏ. Mỗi tin luôn giữ một góc nhìn. */
-export function figureImage(figure: Figure, slug: string): string {
+/** Ảnh chụp sẵn của hình 3D. Mỗi tin luôn giữ một góc nhìn; không có slug thì lấy góc 1, trùng với lúc hình 3D bắt đầu. */
+export function figureImage(figure: Figure, slug = ""): string {
   let sum = 0;
   for (const c of slug) sum = (sum * 31 + c.codePointAt(0)!) % 9973;
   return `/hinh/${figure}-${(sum % POSES) + 1}.webp`;
@@ -52,4 +52,14 @@ export function figureOf(s: Pick<Story, "title" | "summary" | "region" | "topic"
   if (first < Infinity) return form;
   const usual = s.region === "vietnam" ? "tablet" : "capsule";
   return usual !== previous ? usual : usual === "tablet" ? "capsule" : "tablet";
+}
+
+const MOLECULES: Figure[] = ["artemisinin", "aspirin", "penicillin"];
+
+/** Hình khác vẫn hợp với tin, dùng khi hai thẻ liền nhau trùng hình. Tin nêu đích danh hoạt chất hoặc dạng thuốc thì giữ nguyên. */
+export function otherFigure(s: Parameters<typeof figureOf>[0], figure: Figure): Figure {
+  const i = MOLECULES.indexOf(figure);
+  if (i < 0) return figureOf(s, figure);
+  const named = /aspirin|penicil|artemisinin|artesunat/.test(`${s.title}. ${s.summary}`.toLowerCase());
+  return named ? figure : MOLECULES[(i + 1) % MOLECULES.length];
 }

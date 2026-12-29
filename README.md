@@ -64,13 +64,22 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 - "Điểm tin nhanh" trên trang chủ mở 7 thẻ: tin đăng sau lần ghé trước lên đầu, rồi tới tin quan trọng. Người đọc tự chuyển bằng nút, phím mũi tên hoặc vuốt; thẻ không tự chạy.
 - Cuối trang đọc có tối đa 4 tin liên quan: cùng chủ đề hoặc cùng đơn vị, chọn trong 100 tin mới nhất.
 
-## Giao diện 3D
+## Giao diện
+
+Trình bày tin theo tinh thần tờ hướng dẫn sử dụng thuốc:
+
+- Chữ Radio Canada (`app/layout.tsx`), vì chữ I, l và số 1 khác hẳn nhau, dễ đọc số lô và số đăng ký.
+- Màu nào cũng có việc: xanh dương để bấm và định hướng, đỏ chỉ dành cho thu hồi và lỗi, vàng và xanh lá chỉ là trạng thái ở `/admin`; nền nhạt sau hình cho biết nhóm chủ đề. Các màu nằm ở đầu `app/globals.css`, cả sáng lẫn tối.
+- Không đặt gì phía sau chữ. Hình 3D nằm trong khung riêng, có ghi tên và công thức.
+- Trang chủ là lưới ô tin, màn hình rộng thì ô tìm và bộ lọc nằm trên đầu trang. Trang đọc để bài và tin liên quan ở giữa, hình và nguồn gốc bên phải. Điện thoại xếp một cột.
+
+Hình 3D:
 
 - `components/molecule-scene.ts` vẽ bằng Three.js; `molecule-data.ts` là tọa độ 3D của aspirin, artemisinin và penicillin G; `medicine.ts` dựng viên nang, viên nén và lọ thuốc tiêm.
 - `figureOf` trong `lib/figures.ts` chọn hình: tin nói về hoạt chất, nguyên liệu thì dùng phân tử; nói về thuốc thì dùng hình thuốc.
-- Phần tử có class `stage` và `data-figure` quyết định hình nào hiện. Ở trang tin, hình chuyển động nằm trong ô tin chính; ở trang đọc, hình nằm sau trang.
-- Các ô tin nhỏ dùng ảnh chụp sẵn của chính các hình này trong `public/hinh/` (mỗi hình 3 góc). Thêm hình mới thì phải thêm đủ 3 ảnh.
-- Three.js tải sau phần chữ. Tab ẩn thì dừng vẽ; máy bật "giảm chuyển động" thấy hình tĩnh; máy không có WebGL chỉ thấy nền trơn.
+- Mỗi trang có một khung `Specimen`; `data-figure` của khung quyết định hình. Đổi bộ lọc thì hình cũ tan ra, ráp thành hình mới. Nguyên tử tô theo quy ước CPK: cacbon xám, oxy đỏ, nitơ xanh, lưu huỳnh vàng, hydro trắng.
+- Các ô tin nhỏ dùng ảnh chụp sẵn của chính các hình này trong `public/hinh/` (mỗi hình 3 góc, nền trong suốt). Thêm hình mới thì phải thêm đủ 3 ảnh.
+- Three.js tải sau phần chữ. Tab ẩn hoặc hình đã cuộn khỏi màn hình thì dừng vẽ; máy bật "giảm chuyển động" thấy hình tĩnh; máy không có WebGL thấy ảnh chụp sẵn.
 - Sáng/tối theo máy, đổi bằng nút trên đầu trang.
 
 ## Duyệt nhiều tin

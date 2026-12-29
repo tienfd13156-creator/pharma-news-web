@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { digestOrder, type DigestCard } from "../lib/digest.ts";
 
 const card = (slug: string, at: number, figure = "capsule", other = "tablet") =>
-  ({ slug, at, figure, image: figure, other: { figure: other, image: other } }) as DigestCard;
+  ({ slug, at, figure, other }) as DigestCard;
 const slugs = (list: DigestCard[]) => list.map((c) => c.slug);
 
 test("tin mới lên đầu, còn lại giữ thứ tự, cắt đúng số thẻ", () => {
@@ -15,5 +15,5 @@ test("tin mới lên đầu, còn lại giữ thứ tự, cắt đúng số th�
 
 test("hai thẻ liền nhau tránh trùng hình khi có hình thay thế", () => {
   const list = [card("a", 1), card("b", 1), card("c", 1), card("v", 1, "vial", "vial"), card("w", 1, "vial", "vial")];
-  assert.deepEqual(digestOrder(list, null).map((c) => c.image), ["capsule", "tablet", "capsule", "vial", "vial"]);
+  assert.deepEqual(digestOrder(list, null).map((c) => c.figure), ["capsule", "tablet", "capsule", "vial", "vial"]);
 });

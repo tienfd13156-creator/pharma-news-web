@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync } from "node:fs";
-import { FIGURES, figureImage, figureOf, type Figure } from "../lib/figures.ts";
+import { FIGURES, figureImage, figureOf, otherFigure, type Figure } from "../lib/figures.ts";
 
 const story = (title: string, summary = "", topic = "other", region = "vietnam") =>
   figureOf({ title, summary, topic, region } as Parameters<typeof figureOf>[0]);
@@ -34,4 +34,11 @@ test("hình nào cũng có ảnh cho ô tin, và một tin luôn dùng một ả
   for (const figure of Object.keys(FIGURES) as Figure[])
     for (let i = 0; i < 20; i++) assert.ok(existsSync(`public${figureImage(figure, `tin-${i}`)}`));
   assert.equal(figureImage("vial", "tin-a"), figureImage("vial", "tin-a"));
+});
+
+test("hình thay thế: tin chung thì đổi, tin nêu đích danh thì giữ", () => {
+  const s = (title: string, topic = "regulatory") => ({ title, summary: "", topic, region: "vietnam" }) as Parameters<typeof figureOf>[0];
+  assert.equal(otherFigure(s("Luật mới"), "artemisinin"), "aspirin");
+  assert.equal(otherFigure(s("Hoạt chất artemisinin tăng giá"), "artemisinin"), "artemisinin");
+  assert.equal(otherFigure(s("634 thuốc được cấp phép", "registration"), "tablet"), "capsule");
 });

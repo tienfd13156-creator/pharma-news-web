@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Digest } from "@/components/digest";
-import { MoleculeCanvas } from "@/components/molecule-canvas";
 import { NewBadge } from "@/components/new-badge";
+import { Specimen } from "@/components/specimen";
+import { Title } from "@/components/title";
 import type { DigestCard } from "@/lib/digest";
-import { figureImage, figureOf, type Figure } from "@/lib/figures";
+import { figureImage, figureOf, otherFigure, type Figure } from "@/lib/figures";
 import { formatDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
 
 export function StoryMeta({ story, day, source, badge }: { story: Story; day?: string; source?: string; badge?: boolean }) {
@@ -12,8 +13,8 @@ export function StoryMeta({ story, day, source, badge }: { story: Story; day?: s
     <p className="meta">
       {badge && <NewBadge at={postedAt(story)} />}
       {story.priority === TOP_PRIORITY && <strong className="top">Nổi bật</strong>}
-      <span>{REGIONS[story.region]}</span>
       {story.topic === "recall_safety" ? <strong className="warn">{TOPICS[story.topic]}</strong> : <span>{TOPICS[story.topic]}</span>}
+      <span>{REGIONS[story.region]}</span>
       {day && <time dateTime={storyDay(story)}>{day}</time>}
       {source && <span>{source}</span>}
     </p>
@@ -29,17 +30,13 @@ function sourceLabel(story: Story) {
   return names.length > 1 ? `${names[0]} +${names.length - 1} nguồn` : names[0];
 }
 
-const TileTitle = ({ story }: { story: Story }) => <h2><Link href={href(story)}>{story.title}</Link></h2>;
+const TileTitle = ({ story }: { story: Story }) => <h2><Link href={href(story)}><Title text={story.title} /></Link></h2>;
 
-/** Ô lớn đầu lưới, có hình 3D chuyển động. Ảnh chụp sẵn nằm dưới cho lúc chờ và cho máy không có WebGL. */
+/** Ô lớn đầu lưới, có hình 3D chuyển động. */
 export function LeadTile({ story }: { story: Story }) {
-  const figure = figureOf(story);
   return (
-    <article className="tile lead-tile stage" data-topic={story.topic} data-figure={figure}>
-      <div className="art">
-        <Image src={figureImage(figure, story.slug)} alt="" width={480} height={360} unoptimized loading="eager" />
-        <MoleculeCanvas view="tile" />
-      </div>
+    <article className="tile lead-tile">
+      <div className="art"><Specimen figure={figureOf(story)} /></div>
       <div className="tile-text">
         <TileTitle story={story} />
         <p className="teaser">{story.summary}</p>
@@ -52,7 +49,7 @@ export function LeadTile({ story }: { story: Story }) {
 function StoryTile({ story, figure }: { story: Story; figure: Figure }) {
   return (
     <article className="tile" data-topic={story.topic}>
-      <div className="art"><Image src={figureImage(figure, story.slug)} alt="" width={480} height={360} unoptimized /></div>
+      <div className="art"><Image src={figureImage(figure, story.slug)} alt="" width={480} height={480} unoptimized /></div>
       <div className="tile-text">
         <TileTitle story={story} />
         <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} badge />
@@ -73,11 +70,9 @@ export function StoryTiles({ stories, after }: { stories: Story[]; after?: Story
 
 function digestCard(s: Story): DigestCard {
   const figure = figureOf(s);
-  const other = figureOf(s, figure);
   return {
-    slug: s.slug, title: s.title, why: s.why_it_matters, topic: s.topic, topicName: TOPICS[s.topic], region: REGIONS[s.region],
-    day: shortDay(s), source: sourceLabel(s), at: Date.parse(postedAt(s)),
-    figure, image: figureImage(figure, s.slug), other: { figure: other, image: figureImage(other, s.slug) },
+    slug: s.slug, title: s.title, why: s.why_it_matters, topic: TOPICS[s.topic], recall: s.topic === "recall_safety", region: REGIONS[s.region],
+    day: shortDay(s), source: sourceLabel(s), at: Date.parse(postedAt(s)), figure, other: otherFigure(s, figure),
   };
 }
 
@@ -91,12 +86,12 @@ export function PanelTile({ id, title, stories, more }: { id: string; title: str
     <section className={`tile panel panel-${id}${stories.length > 2 ? "" : " short"}`} aria-labelledby={id}>
       <div className="panel-head">
         <h2 id={id}>{title}</h2>
-        {more && <Link href={more}>Xem tất cả</Link>}
+        {more && <Link href={more} aria-label={`Tất cả tin ${title}`}>Tất cả</Link>}
       </div>
       <ul>
         {stories.map((s) => (
           <li key={s.id}>
-            <Link href={href(s)}>{s.title}</Link>
+            <Link href={href(s)}><Title text={s.title} /></Link>
             <span className="meta"><NewBadge at={postedAt(s)} /><span>{REGIONS[s.region]}</span><time dateTime={storyDay(s)}>{shortDay(s)}</time></span>
           </li>
         ))}

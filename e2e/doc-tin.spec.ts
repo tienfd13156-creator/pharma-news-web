@@ -14,12 +14,15 @@ test("trang chủ có lưới tin, bảng thu hồi và phân tử 3D", async ({
   expect(await page.request.get("/tin/tin-khong-co").then((r) => r.status())).toBe(404);
   await expectNoSideways(page);
   await expectTall(page);
-  // Chuyển trang khi hình đang chuyển động: nền 3D vẫn chạy tiếp, không lỗi.
+  // Đổi bộ lọc khi hình đang chuyển động: vẽ tiếp trên khung cũ, không tạo lại từ đầu, không lỗi.
+  const canvas = await page.locator(".specimen canvas").elementHandle();
   await page.getByRole("navigation", { name: "Khu vực" }).getByRole("link", { name: "Thế giới" }).click();
   await expect(page).toHaveURL(/khu_vuc=world/);
-  await expect(page.locator(".stage")).toHaveCount(1);
+  await expect(page.locator(".specimen")).toHaveCount(1);
   await sceneReady(page);
   await page.waitForTimeout(1000);
+  expect(await canvas!.evaluate((c) => c.isConnected)).toBe(true);
+  await expect(page.locator(".specimen figcaption"), "đổi hình xong thì tên hình hiện lại").toHaveCSS("opacity", "1");
   expect(errors).toEqual([]);
 });
 
@@ -30,18 +33,36 @@ test("màn hình đầu thấy được nhiều tin", async ({ page, isMobile })
 });
 
 test("hình 3D theo nội dung tin", async ({ page }) => {
+  const frame = page.locator(".specimen");
   await page.goto("/tin/tin-p6");
-  await expect(page.locator(".stage")).toHaveAttribute("data-figure", "tablet");
-  await expect(page.locator(".specimen")).toHaveText("Viên nén");
+  await expect(frame).toHaveAttribute("data-figure", "tablet");
+  await expect(frame).toHaveText("Viên nén");
   await sceneReady(page);
   await page.goto("/tin/tin-p7");
-  await expect(page.locator(".stage")).toHaveAttribute("data-figure", "penicillin");
-  await expect(page.locator(".specimen")).toContainText("Penicillin G");
+  await expect(frame).toHaveAttribute("data-figure", "penicillin");
+  await expect(frame).toContainText("Penicillin G");
+});
+
+test("khung hình không đè lên chữ", async ({ page }) => {
+  for (const url of ["/", "/tin/tin-p6"]) {
+    await page.goto(url);
+    await sceneReady(page);
+    const covered = await page.locator(".specimen").evaluate((frame) => {
+      const a = frame.getBoundingClientRect();
+      return [...document.querySelectorAll("h1, h2, h3, p, a, button, input, summary, time")].filter((e) => {
+        const b = e.getBoundingClientRect();
+        return e.checkVisibility() && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      }).map((e) => e.textContent);
+    });
+    expect(covered, `chữ nằm dưới khung hình ở ${url}`).toEqual([]);
+  }
 });
 
 test("tin thu hồi có nhãn cảnh báo", async ({ page }) => {
   await page.goto("/?chu_de=recall_safety");
   await expect(page.locator("article .warn")).toHaveText("Thu hồi & an toàn");
+  const summary = await page.locator(".topics summary").boundingBox();
+  expect(summary!.height, "tên chủ đề dài làm nút xuống dòng").toBeLessThan(50);
 });
 
 test("bàn phím có lối tắt tới nội dung", async ({ page }) => {
@@ -57,6 +78,8 @@ test("bảng chủ đề hiện trọn 12 mục và tự đóng khi chọn", asy
   await page.locator(".topics summary").click();
   const items = page.locator(".topics nav a");
   await expect(items).toHaveCount(12);
+  await expect(items.last()).toBeVisible();
+  await expectTall(page);
   const cut = await items.evaluateAll((list) => list.filter((a) => {
     const r = a.getBoundingClientRect();
     return r.left < 0 || r.right > innerWidth || a.scrollWidth > a.clientWidth;
@@ -97,11 +120,11 @@ test("tìm kiếm", async ({ page }) => {
 test("đổi sáng tối và nhớ lựa chọn", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 26, 48)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(11, 23, 33)");
   await page.getByRole("button", { name: "Đổi giao diện" }).click();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 243, 249)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(241, 245, 248)");
   await page.reload();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 243, 249)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(241, 245, 248)");
 });
 
 test("bật giảm chuyển động thì phân tử đứng yên", async ({ page }) => {
@@ -156,9 +179,10 @@ test("điểm tin nhanh: chuyển thẻ bằng nút, phím và vuốt, rồi m�
   const open = page.getByRole("button", { name: "Điểm tin nhanh" });
   await open.click();
   const box = page.getByRole("dialog", { name: "Điểm tin nhanh" });
-  await expect(box.locator(".scene[data-ready] canvas")).toHaveCount(1, { timeout: 20_000 });
+  await expect(box.locator(".specimen[data-ready] canvas")).toHaveCount(1, { timeout: 20_000 });
   await expect(box.getByRole("heading", { level: 2 })).toHaveText("Tin mẫu nổi bật");
   await expect(box.getByRole("button", { name: "Tin trước" })).toBeDisabled();
+  await expect(box.getByRole("button", { name: "Tin tiếp" })).toBeFocused();
   await expectNoSideways(page);
   await expectTall(page);
   await box.getByRole("button", { name: "Tin tiếp" }).click();
@@ -187,4 +211,14 @@ test("điểm tin nhanh: chuyển thẻ bằng nút, phím và vuốt, rồi m�
   await box.getByRole("link", { name: "Đọc đầy đủ và xem nguồn" }).click();
   await expect(page).toHaveURL(/tin-p1/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tin mẫu nổi bật");
+});
+
+test("thanh trên đầu trang không tràn ở các bề rộng máy tính", async ({ page, isMobile }) => {
+  test.skip(isMobile, "chỉ xét màn hình rộng");
+  for (const width of [1152, 1280, 1600]) {
+    await page.setViewportSize({ width, height: 720 });
+    await page.goto("/");
+    const [button, toggle] = await Promise.all([page.locator(".digest-open").boundingBox(), page.locator(".toggle").boundingBox()]);
+    expect(button!.x + button!.width, `bề rộng ${width}`).toBeLessThanOrEqual(toggle!.x);
+  }
 });

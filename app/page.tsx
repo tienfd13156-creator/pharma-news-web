@@ -19,7 +19,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const { lead, tops, recalls, feed, hasNext } = await load(f, home);
 
   return (
-    <main className="feed">
+    <main>
       <div className="bar">
         <h1>Tin ngành dược</h1>
         <form className="search" role="search" action="/">
