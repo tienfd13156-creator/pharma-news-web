@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Digest } from "@/components/digest";
 import { MoleculeCanvas } from "@/components/molecule-canvas";
 import { NewBadge } from "@/components/new-badge";
+import type { DigestCard } from "@/lib/digest";
 import { figureImage, figureOf, type Figure } from "@/lib/figures";
 import { formatDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
 
@@ -68,6 +70,19 @@ export function StoryTiles({ stories, after }: { stories: Story[]; after?: Story
   });
   return <>{tiles}</>;
 }
+
+function digestCard(s: Story): DigestCard {
+  const figure = figureOf(s);
+  const other = figureOf(s, figure);
+  return {
+    slug: s.slug, title: s.title, why: s.why_it_matters, topic: s.topic, topicName: TOPICS[s.topic], region: REGIONS[s.region],
+    day: shortDay(s), source: sourceLabel(s), at: Date.parse(postedAt(s)),
+    figure, image: figureImage(figure, s.slug), other: { figure: other, image: figureImage(other, s.slug) },
+  };
+}
+
+/** `stories` xếp theo mức quan trọng. */
+export const DigestButton = ({ stories }: { stories: Story[] }) => <Digest cards={stories.map(digestCard)} />;
 
 /** Bảng nhiều tiêu đề trong một ô cao. */
 export function PanelTile({ id, title, stories, more }: { id: string; title: string; stories: Story[]; more?: string }) {

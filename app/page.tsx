@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { LeadTile, PanelTile, StoryTiles } from "@/components/story-card";
+import { DigestButton, LeadTile, PanelTile, StoryTiles } from "@/components/story-card";
 import { filterHref, parseFilters, REGIONS, TOPICS, type Filters, type Region, type Topic } from "@/lib/news";
 import { homeStories, listStories } from "@/lib/stories";
+
+/** Đủ dư để chọn 7 tin, ưu tiên tin mới. */
+const DIGEST_POOL = 20;
 
 async function load(f: Filters, home: boolean) {
   if (home) return homeStories();
@@ -45,6 +48,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             ))}
           </nav>
         </details>
+        {home && lead && <DigestButton stories={[lead, ...tops, ...recalls, ...feed].slice(0, DIGEST_POOL)} />}
       </div>
 
       {lead ? (
