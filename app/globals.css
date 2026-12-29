@@ -61,8 +61,6 @@ input, select, textarea, .button { font: inherit; color: inherit; background: va
 .top { color: var(--accent); }
 .new { padding: 0 .5rem; border-radius: 6px; background: var(--accent); color: var(--on-accent); }
 .warn { padding: 0 .5rem; border-radius: 6px; background: color-mix(in srgb, var(--alert) 14%, transparent); color: var(--alert); }
-.listen { display: inline-flex; flex-wrap: wrap; align-items: center; }
-.listen span:not(:empty) { margin-left: .5rem; }
 .empty { padding: 3rem 1rem; text-align: center; }
 .pager { margin: 2rem 0; }
 .sources { padding-left: 1.125rem; overflow-wrap: anywhere; }
@@ -153,8 +151,7 @@ html:has(.bulk) { scroll-padding-block: 1rem 9.5rem; }
 main.feed, .site:has(+ #noi-dung > .feed) { max-width: 108rem; }
 main.feed { padding-top: .25rem; }
 .bar { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin-bottom: .75rem; }
-.bar > :not(h1, .listen) { grid-column: 1 / -1; }
-.bar .listen { grid-area: 1 / 2; justify-self: end; }
+.bar > * { grid-column: 1 / -1; }
 .bar h1 { margin: 0; font-size: 1.375rem; font-weight: 800; letter-spacing: -.015em; }
 .bar .tabs, .bar .topics { margin: 0; }
 .bar .tabs a { padding-inline: .875rem; white-space: nowrap; }

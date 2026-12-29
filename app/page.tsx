@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Listen } from "@/components/listen";
 import { LeadTile, PanelTile, StoryTiles } from "@/components/story-card";
-import { filterHref, parseFilters, REGIONS, speechText, TOPICS, type Filters, type Region, type Topic } from "@/lib/news";
+import { filterHref, parseFilters, REGIONS, TOPICS, type Filters, type Region, type Topic } from "@/lib/news";
 import { homeStories, listStories } from "@/lib/stories";
 
 async function load(f: Filters, home: boolean) {
@@ -15,7 +14,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const filtered = Boolean(f.region || f.topic || f.q);
   const home = !filtered && f.page === 1;
   const { lead, tops, recalls, feed, hasNext } = await load(f, home);
-  const spoken = lead ? [lead, ...(home ? tops : feed)] : [];
 
   return (
     <main className="feed">
@@ -47,9 +45,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             ))}
           </nav>
         </details>
-        {spoken.length > 0 && (
-          <Listen key={spoken.map((s) => s.id).join()} texts={spoken.map(speechText)} label={`Nghe ${spoken.length} tin${home ? " chính" : ""}`} />
-        )}
       </div>
 
       {lead ? (

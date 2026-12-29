@@ -55,7 +55,6 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 
 - Đăng hoặc gỡ tin ở `/admin` có hiệu lực ngay. Sửa thẳng trong Supabase thì web cập nhật sau khoảng 5 phút.
 - `priority = 1` được hiểu là quan trọng nhất và gắn nhãn "Nổi bật".
-- Nút "Nghe" dùng giọng đọc có sẵn trên thiết bị; máy không có giọng tiếng Việt sẽ báo cho người dùng.
 
 ## Trang tin dạng lưới
 
@@ -85,7 +84,7 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 | File tĩnh trên Google Cloud Storage | URL `storage.googleapis.com/lightsum-app-prod-public` | Chưa cần lưu file |
 | Gom tin theo cụm, tóm tắt 12 giờ gần nhất, 3-4 lần/ngày, bằng GPT-4 | [Video của tác giả, 10/2023](https://www.youtube.com/watch?v=Oq-6QRBek5Y) | Một `story` gồm nhiều `articles`, chạy khi được gọi |
 | Tóm tắt từng bài bằng model mở của Google, tự chạy trên GPU Nvidia 2060 | Cùng video | Bản tin tự động đã tóm tắt sẵn |
-| Nghe bản tóm tắt | Cùng video và trang Google Play | Nút "Nghe" theo ngày và theo tin |
+| Nghe bản tóm tắt | Cùng video và trang Google Play | Đã bỏ: giọng đọc có sẵn trên máy không tự nhiên |
 | Luôn dẫn link nguồn | liai.app | Mục "Nguồn gốc" ở mỗi tin |
 
 Chưa tìm thấy thông tin công khai về database hay framework của app di động LiAi. Thông tin về model là của năm 2023, có thể đã thay đổi.

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Listen } from "@/components/listen";
 import { MoleculeCanvas } from "@/components/molecule-canvas";
 import { Specimen } from "@/components/specimen";
 import { StoryMeta, StoryTiles } from "@/components/story-card";
 import { figureOf } from "@/lib/figures";
-import { formatDay, speechText, storyDay } from "@/lib/news";
+import { formatDay, storyDay } from "@/lib/news";
 import { getStory, relatedStories } from "@/lib/stories";
 
 async function load(params: PageProps<"/tin/[slug]">["params"]) {
@@ -43,7 +42,6 @@ export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
           <h2>Vì sao quan trọng</h2>
           <p>{s.why_it_matters}</p>
         </section>
-        <Listen texts={[speechText(s)]} label="Nghe tin này" />
         <p className="lead">{s.summary}</p>
         {s.organizations.length > 0 && (<><h2>Đơn vị liên quan</h2><p>{s.organizations.join(", ")}</p></>)}
         <h2>Nguồn gốc</h2>
