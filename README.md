@@ -1,10 +1,23 @@
 # Pharma News
 
-Web đọc tin ngành dược Việt Nam và thế giới. Tin do lịch chạy hằng ngày của Claude (khoảng 6:00 sáng) ghi vào Supabase (`pharma-news`) ở trạng thái nháp; người duyệt đăng tin tại `/admin`.
+Web đọc tin ngành dược Việt Nam và thế giới. Khi được gọi, agent tìm nguồn tin của Claude ghi tin vào Supabase (`pharma-news`) ở trạng thái nháp; người duyệt đăng tin tại `/admin`.
 
 ```
-Lịch 6:00 -> Supabase (stories, articles, sources, runs) -> web này
+/tim-nguon-tin -> Supabase (stories, articles, sources, runs) -> duyệt ở /admin -> web này
 ```
+
+## Tìm tin mới
+
+Mở một phiên Claude Code trên repo này, có kết nối Supabase, rồi gõ `/tim-nguon-tin`. Gõ `/tim-nguon-tin chạy thử` để xem kết quả mà không ghi vào database. Mỗi lượt lấy tin từ lượt trước đến nay, xa nhất 14 ngày, tối đa 10 tin.
+
+Hướng dẫn cho agent nằm trong `.claude/skills/tim-nguon-tin/`:
+
+- `SKILL.md`: các bước và giới hạn.
+- `nguon-tin.md`: danh sách nguồn. Thêm, bớt nguồn bằng cách sửa bảng trong file này.
+- `checklist.md`: 7 mục kiểm tra mỗi bài trước khi dùng làm nguồn.
+- `nguon.mts`: script đọc các nguồn trong bảng và đọc nội dung một bài.
+
+Môi trường chạy phải cho phép các tên miền có trong `nguon-tin.md`.
 
 ## Chạy trên máy
 
@@ -62,7 +75,7 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 | :-- | :-- | :-- |
 | Trang liai.app dùng Flask-AppBuilder (Python), Bootstrap, jQuery | HTML tải từ `/static/appbuilder/` | Next.js, vì ở đây web là nơi đọc tin chính |
 | File tĩnh trên Google Cloud Storage | URL `storage.googleapis.com/lightsum-app-prod-public` | Chưa cần lưu file |
-| Gom tin theo cụm, tóm tắt 12 giờ gần nhất, 3-4 lần/ngày, bằng GPT-4 | [Video của tác giả, 10/2023](https://www.youtube.com/watch?v=Oq-6QRBek5Y) | Một `story` gồm nhiều `articles`, chạy 1 lần/ngày |
+| Gom tin theo cụm, tóm tắt 12 giờ gần nhất, 3-4 lần/ngày, bằng GPT-4 | [Video của tác giả, 10/2023](https://www.youtube.com/watch?v=Oq-6QRBek5Y) | Một `story` gồm nhiều `articles`, chạy khi được gọi |
 | Tóm tắt từng bài bằng model mở của Google, tự chạy trên GPU Nvidia 2060 | Cùng video | Bản tin tự động đã tóm tắt sẵn |
 | Nghe bản tóm tắt | Cùng video và trang Google Play | Nút "Nghe" theo ngày và theo tin |
 | Luôn dẫn link nguồn | liai.app | Mục "Nguồn gốc" ở mỗi tin |

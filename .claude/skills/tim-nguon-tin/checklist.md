@@ -1,0 +1,23 @@
+# Checklist kiểm tra nguồn tin
+
+Dùng cho từng **bài** (một địa chỉ) trước khi nó làm nguồn cho một tin. Bài đạt khi qua đủ 7 mục; mục 7 chỉ áp dụng cho tin từ Cục Quản lý Dược.
+
+1. **Đọc được.** Đã mở đúng địa chỉ của bài và đọc nội dung. Trang chủ, trang danh sách và đoạn trích của công cụ tìm kiếm chưa được tính là bài.
+2. **Cấp nguồn.** Biết bài thuộc cấp nào theo [nguon-tin.md](nguon-tin.md#cấp-nguồn). Bài nhắc tới văn bản, quyết định, cảnh báo của một cơ quan thì đã tìm bản gốc: có bản gốc thì nó là nguồn chính, bài này là nguồn phụ. Tin chỉ có nguồn cấp 4 thì tóm tắt nói rõ "theo thông cáo của <công ty>" hoặc "theo hãng luật <tên>".
+3. **Ngày.** Biết cả ngày sự kiện (ngày ký, ngày ban hành, ngày cơ quan công bố) và ngày đăng bài. Ngày của tin là ngày sự kiện. Không nguồn nào ghi ngày sự kiện thì dùng ngày đăng và nói rõ trong tóm tắt. Sự kiện đã quá 30 ngày là không đạt.
+4. **Dữ kiện.** Mọi tên thuốc, tên công ty, số liệu, số văn bản, mốc thời gian định viết đều có trong bài. Dữ kiện không có trong bài thì bỏ khỏi tin. Hai nguồn ghi khác nhau thì theo nguồn cấp cao hơn và báo lại chỗ khác.
+5. **Độc lập.** Biết bài tự đưa tin hay chép lại. Nhiều bài chép cùng một thông cáo, hoặc dẫn lại nhau, được tính là một nguồn.
+6. **Hiệu lực và phạm vi.** Biết văn bản là dự thảo, đã ban hành nhưng chưa có hiệu lực, hay đang có hiệu lực, và áp dụng ở nước nào. Tin nêu đúng như vậy: dự thảo ghi rõ ở cả tiêu đề và tóm tắt, kèm hạn góp ý; quyết định của nước khác chỉ nói về nước đó.
+7. **Tin từ Cục Quản lý Dược.** Đã tìm toàn văn theo số văn bản trên LuatVietnam; có toàn văn là đã đối chiếu bản gốc. Không có thì dùng báo dẫn lại, với đủ ba điều kiện:
+   - tin nêu số và ngày của văn bản;
+   - tóm tắt có câu "theo báo <tên báo>, chưa đối chiếu được văn bản gốc";
+   - số lô, số đăng ký chỉ được ghi khi ít nhất 2 báo độc lập (mục 5) ghi giống nhau.
+
+## Ghi kết quả
+
+Mỗi bài một dòng:
+
+```
+đạt | cấp 1 | <địa chỉ>
+loại | mục 3 | sự kiện từ tháng 10/2026 | <địa chỉ>
+```
