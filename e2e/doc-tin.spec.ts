@@ -97,11 +97,11 @@ test("tìm kiếm", async ({ page }) => {
 test("đổi sáng tối và nhớ lựa chọn", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 40, 38)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(10, 26, 48)");
   await page.getByRole("button", { name: "Đổi giao diện" }).click();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 243, 244)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 243, 249)");
   await page.reload();
-  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 243, 244)");
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(238, 243, 249)");
 });
 
 test("bật giảm chuyển động thì phân tử đứng yên", async ({ page }) => {

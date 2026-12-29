@@ -1,14 +1,14 @@
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#eef3f4, #0a2826);
-  --surface: light-dark(#ffffff, #113633);
-  --glass: light-dark(rgb(255 255 255 / .84), rgb(16 52 49 / .86));
-  --text: light-dark(#0e1b22, #eaf3ef);
-  --muted: light-dark(#4a5d66, #a5c0ba);
-  --line: light-dark(#d0dce0, #2b544f);
-  --field: light-dark(#758891, #6f9a93);
-  --accent: light-dark(#08705f, #f4b860);
-  --on-accent: light-dark(#ffffff, #241500);
+  --bg: light-dark(#eef3f9, #0a1a30);
+  --surface: light-dark(#ffffff, #12294a);
+  --glass: light-dark(rgb(255 255 255 / .84), rgb(17 39 70 / .86));
+  --text: light-dark(#0e1a2b, #eaf1fa);
+  --muted: light-dark(#4a5a70, #a5b8d0);
+  --line: light-dark(#d0dae7, #2a4569);
+  --field: light-dark(#75869c, #6f8cb0);
+  --accent: light-dark(#0b5cad, #7db9ff);
+  --on-accent: light-dark(#ffffff, #06182e);
   --alert: light-dark(#a8321f, #ffa592);
 }
 :root[data-theme="light"] { color-scheme: light; }
@@ -175,8 +175,8 @@ main.feed { padding-top: .25rem; }
 /* Màu nền hình cho biết nhóm chủ đề. */
 .art { position: relative; flex: none; display: grid; place-items: center; overflow: clip; background: var(--art); }
 .art img { display: block; max-width: none; height: 124%; width: auto; }
-.tile { --art: light-dark(#cde5df, #1b5149); }
-.tile:is([data-topic="gmp_quality"], [data-topic="supply_chain"]) { --art: light-dark(#cfe1f2, #1c4660); }
+.tile { --art: light-dark(#cfe0f5, #1f4778); }
+.tile:is([data-topic="gmp_quality"], [data-topic="supply_chain"]) { --art: light-dark(#cbe9f0, #125a78); }
 .tile:is([data-topic="approval"], [data-topic="research"]) { --art: light-dark(#dcdaf4, #3a3a6b); }
 .tile:is([data-topic="business"], [data-topic="tender_pricing"], [data-topic="patent_generic"]) { --art: light-dark(#f3e2b8, #5b4a20); }
 .tile[data-topic="recall_safety"] { --art: light-dark(#f6d3cb, #6b3027); }

@@ -47,7 +47,7 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 ## Trang tin dạng lưới
 
 - Tin chính là tin "Nổi bật" mới nhất. Bảng "Thu hồi & an toàn" và bảng "Nổi bật" hiện tối đa 5 tin mỗi bảng, phần còn lại là tin mới nhất. Trong một trang, mỗi tin chỉ hiện một lần.
-- Mỗi trang 30 tin. Màu nền hình theo nhóm chủ đề: pháp lý và đăng ký xanh lục, chất lượng và cung ứng xanh dương, phê duyệt và nghiên cứu tím, kinh doanh và giá vàng, thu hồi đỏ.
+- Mỗi trang 30 tin. Màu nền hình theo nhóm chủ đề: pháp lý và đăng ký xanh dương, chất lượng và cung ứng xanh lơ, phê duyệt và nghiên cứu tím, kinh doanh và giá vàng, thu hồi đỏ.
 
 ## Giao diện 3D
 

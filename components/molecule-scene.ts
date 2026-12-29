@@ -11,8 +11,8 @@ import { MOLECULE_DATA, type Atom } from "./molecule-data";
 const RADIUS: Record<Atom[0], number> = { C: 0.42, H: 0.24, O: 0.44, N: 0.44, S: 0.56 };
 /** bg phải trùng --bg trong globals.css. */
 const PALETTE = {
-  dark: { C: "#e08a1e", H: "#e2f3ec", O: "#ff5f56", N: "#8f9dff", S: "#fff07a", bond: "#6fa39a", dust: "#f4c27a", bg: "#0a2826", shell: "#e08a1e", pill: "#e6b877", score: "#7a4a12", label: "#d3ded8", glass: "#e08a1e" },
-  light: { C: "#0c7f6c", H: "#ffffff", O: "#e5484d", N: "#5746d9", S: "#e8a100", bond: "#9fb4c0", dust: "#0c7f6c", bg: "#eef3f4", shell: "#0c7f6c", pill: "#a3d3c9", score: "#0c7f6c", label: "#ffffff", glass: "#7fb8c4" },
+  dark: { C: "#4a9df0", H: "#e6f0fb", O: "#ff5f56", N: "#c08bff", S: "#fff07a", bond: "#7d9cc0", dust: "#8fc4ff", bg: "#0a1a30", shell: "#3b8fe6", pill: "#bcd6f2", score: "#0b5cad", label: "#d6e2f0", glass: "#5f9fdc" },
+  light: { C: "#1668c1", H: "#ffffff", O: "#e5484d", N: "#8a3fd1", S: "#e8a100", bond: "#9fb0c6", dust: "#1668c1", bg: "#eef3f9", shell: "#1668c1", pill: "#b4d0ee", score: "#0b5cad", label: "#ffffff", glass: "#86b4dc" },
 };
 const BOND = 0.11;
 const HALO = 3.2;
@@ -114,7 +114,7 @@ export function startScene(host: HTMLElement): () => void {
     medicine.paint(p);
     renderer.setClearColor(p.bg, 1);
     scene.environmentIntensity = dark ? 0.55 : 1;
-    rim.color.set(dark ? "#3fd6c0" : "#7a6bff");
+    rim.color.set(dark ? "#5fb0ff" : "#7a6bff");
     rim.intensity = dark ? 5 : 1.5;
     halo.visible = dark;
     halo.material.blending = AdditiveBlending;
