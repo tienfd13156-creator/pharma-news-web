@@ -41,7 +41,7 @@ Xong khi có danh sách tin cần duyệt kèm `seen`. Hàng chờ trống thì 
 
 Mở mọi bài của mọi tin theo mục [Mở một trang](../tim-nguon-tin/nguon-tin.md#mở-một-trang), rồi đưa từng bài qua đủ 7 mục của [checklist bài nguồn](../tim-nguon-tin/checklist.md).
 
-Tin chưa có bản gốc thì tìm bản gốc: theo liên kết trong bài, rồi theo số văn bản. Tìm được thì thêm vào tin. Bài không đạt thì bỏ khỏi tin.
+Tin chưa có bản gốc thì tìm theo mục [Tìm bản gốc](../tim-nguon-tin/nguon-tin.md#tìm-bản-gốc). Tìm được thì thêm vào tin. Bài không đạt thì bỏ khỏi tin.
 
 Xong khi mỗi bài có một dòng kết quả theo mẫu của checklist bài nguồn, và mỗi tin có bản gốc hoặc có ghi đã tìm ở đâu mà không thấy.
 

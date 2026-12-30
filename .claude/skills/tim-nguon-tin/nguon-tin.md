@@ -77,6 +77,15 @@ Chạy đủ các câu dưới đây bằng công cụ tìm kiếm web, thay `<t
 | Chất lượng, nguyên liệu | `API GMP import alert drug shortage India China <tháng>` | www.pharmabiz.com, www.raps.org |
 | Toàn văn một văn bản | `"<số văn bản>" <tên thuốc hoặc trích yếu>`, chạy khi có số văn bản mà chưa có bản gốc; so lại số trong kết quả, vì công cụ hay trả về văn bản khác | canhgiacduoc.org.vn, luatvietnam.vn |
 
+## Tìm bản gốc
+
+Tìm theo thứ tự: liên kết trong bài, trang của cơ quan ban hành, rồi số văn bản (dòng "Toàn văn một văn bản" ở bảng trên). Trang của cơ quan ban hành là trang của họ ở bảng nguồn, hoặc một trong hai trang sau:
+
+| Bản gốc | Nơi tìm | Cách đọc |
+| :-- | :-- | :-- |
+| Kết luận của Thanh tra Chính phủ | https://thanhtra.gov.vn/web/guest/ket-luan-thanh-tra?p_p_id=portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku&p_p_lifecycle=0&_portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku_delta=20 | 20 thông báo mới nhất, mỗi thông báo có số, tên, ngày đăng và tên tệp; địa chỉ các tệp in ở cuối. Tệp là bản quét, phần chữ sai dấu và sai số: tải về rồi xem từng trang bằng công cụ Read. |
+| Thư phê duyệt, nhãn thuốc của FDA | https://api.fda.gov/drug/drugsfda.json?limit=5&search=products.brand_name:"<tên thuốc>" | Dấu cách trong tên viết thành `+`. Trong `application_docs`, `Letter` là thư, `Label` là nhãn; thuốc vừa duyệt vài ngày sau mới có. |
+
 ## Mở một trang
 
 ```bash
@@ -85,7 +94,7 @@ node .claude/skills/tim-nguon-tin/nguon.mts doc '<địa chỉ>'
 
 Lệnh in phần chữ của trang web, PDF hoặc tệp Word, rồi các liên kết tới tệp đính kèm và trang của cơ quan quản lý: đi theo chúng để tới bản gốc. Văn bản dài thì ghi ra tệp tạm rồi đọc phần cần. Các trang cùng một tên miền thì mở lần lượt; www.fda.gov xin 30 giây giữa hai lần mở, nên xen kẽ với nguồn khác.
 
-Môi trường chạy chỉ mở được các tên miền trong tệp này: mọi trang ở bảng nguồn, datafiles.chinhphu.vn (tệp gốc của Chính phủ), baochinhphu.vn, baodautu.vn, cafef.vn, www.raps.org, www.pharmabiz.com, medcitynews.com, www.drugtopics.com, www.genengnews.com. Kết quả ở trang khác chỉ giúp dò ra sự kiện: tìm bài về sự kiện đó trên một trang mở được.
+Môi trường chạy chỉ mở được các tên miền trong tệp này: mọi trang ở các bảng trên, www.accessdata.fda.gov (thư và nhãn thuốc của FDA), datafiles.chinhphu.vn (tệp gốc của Chính phủ), baochinhphu.vn, baodautu.vn, cafef.vn, www.raps.org, www.pharmabiz.com, medcitynews.com, www.drugtopics.com, www.genengnews.com. Kết quả ở trang khác chỉ giúp dò ra sự kiện: tìm bài về sự kiện đó trên một trang mở được.
 
 Các trang không mở được:
 
