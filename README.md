@@ -29,7 +29,7 @@ Hướng dẫn cho agent nằm trong `.claude/skills/duyet-tin/`:
 - `SKILL.md`: các bước và giới hạn.
 - `checklist.md`: 5 điều phải giữ nháp ngay và 8 mục phải đạt để được đăng.
 
-Agent chỉ đổi được tin qua hàm `internal.review_story`; mỗi lần duyệt có một dòng trong bảng `reviews`. Cả hai nằm trong `supabase/migrations/20261230000000_agent_review.sql`, đã thêm vào project `pharma-news` ngày 30/12/2026.
+Agent chỉ đổi được tin qua hàm `internal.review_story`; mỗi lần duyệt có một dòng trong bảng `reviews`. Bảng nằm trong `supabase/migrations/20261230000000_agent_review.sql`, bản hàm đang dùng nằm trong `supabase/migrations/20261230070000_review_effective_on.sql`; cả hai đã có trong project `pharma-news`.
 
 ## Lịch chạy hằng ngày
 
@@ -79,7 +79,7 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 - Mỗi trang 30 tin. Màu nền hình theo nhóm chủ đề: pháp lý và đăng ký xanh dương, chất lượng và cung ứng xanh lơ, phê duyệt và nghiên cứu tím, kinh doanh và giá vàng, thu hồi đỏ.
 - Nhãn "Mới" gắn vào tin đăng sau lần ghé trước (nghỉ quá 30 phút là một lần ghé mới). Mốc này chỉ lưu trên trình duyệt của người đọc; lần đầu vào web thì chưa có nhãn.
 - "Điểm tin nhanh" trên trang chủ mở 7 thẻ: tin đăng sau lần ghé trước lên đầu, rồi tới tin quan trọng. Người đọc tự chuyển bằng nút, phím mũi tên hoặc vuốt; thẻ không tự chạy.
-- Bảng "Sắp có hiệu lực" hiện 5 văn bản gần ngày áp dụng nhất, lấy từ cột `effective_on`; đủ các mốc ở `/hieu-luc`. Agent điền cột này khi ghi tin, người duyệt sửa được ở `/admin`. Qua ngày áp dụng thì tin tự rời bảng.
+- Bảng "Sắp có hiệu lực" hiện 5 văn bản gần ngày áp dụng nhất, lấy từ cột `effective_on`; đủ các mốc ở `/hieu-luc`. Agent tìm tin điền cột này, agent duyệt tin đối chiếu và sửa theo nguồn, người duyệt sửa được ở `/admin`. Qua ngày áp dụng thì tin tự rời bảng.
 - Cuối trang đọc có tối đa 4 tin liên quan: cùng chủ đề hoặc cùng đơn vị, chọn trong 100 tin mới nhất.
 
 ## Giao diện

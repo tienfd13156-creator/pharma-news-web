@@ -1,17 +1,20 @@
-import { formatDay, REGIONS, TOPICS } from "@/lib/news";
+import { formatDay, numericDay, REGIONS, TOPICS } from "@/lib/news";
 
 type Change = { field: string; from: string; to: string };
 /** Một lần agent duyệt tin (/duyet-tin) xem tin, lấy từ bảng `reviews`. */
 export type Review = { verdict: "published" | "held"; note: string; changes: Change[]; created_at: string };
 
 const LABELS: Record<string, string> = {
-  title: "Tiêu đề", summary: "Tóm tắt", why_it_matters: "Vì sao quan trọng", news_date: "Ngày", region: "Khu vực",
-  topic: "Chủ đề", priority: "Ưu tiên", organizations: "Đơn vị", articles: "Nguồn",
+  title: "Tiêu đề", summary: "Tóm tắt", why_it_matters: "Vì sao quan trọng", news_date: "Ngày", effective_on: "Mốc áp dụng",
+  region: "Khu vực", topic: "Chủ đề", priority: "Ưu tiên", organizations: "Đơn vị", articles: "Nguồn",
 };
 const NAMES: Record<string, string> = { ...REGIONS, ...TOPICS };
 
 const read = (field: string, value: string) =>
-  field === "news_date" ? formatDay(value) : ["region", "topic"].includes(field) ? NAMES[value] ?? value : value;
+  field === "news_date" ? formatDay(value)
+    : field === "effective_on" ? numericDay(value)
+    : ["region", "topic"].includes(field) ? NAMES[value] ?? value
+    : value;
 
 /** Agent đã đăng hay giữ lại tin, vì sao, và đã sửa những gì. */
 export function Verdict({ review: { verdict, note, changes, created_at } }: { review: Review }) {

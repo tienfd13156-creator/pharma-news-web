@@ -17,6 +17,7 @@ const REVIEWS = {
     changes: [
       { field: "topic", from: "other", to: "regulatory" },
       { field: "summary", from: LONG, to: "" },
+      { field: "effective_on", from: "2027-01-03", to: "2027-03-01" },
       { field: "articles", from: "", to: `https://example.com/${"van-ban-goc-".repeat(12)}` },
     ],
   }],
