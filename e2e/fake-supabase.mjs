@@ -24,7 +24,7 @@ const REVIEWS = {
 };
 const seed = () => [
   story("p1", "vietnam", "regulatory", 1, "Tin mẫu nổi bật"),
-  { ...on(story("p2", "vietnam", "supply_chain", 2, "Tin mẫu Việt Nam về nguồn cung"), "2020-01-01"), summary: `Áp dụng từ 1/3/2020. ${LONG}` },
+  { ...on(story("p2", "vietnam", "supply_chain", 2, "Tin mẫu Việt Nam về nguồn cung"), "2020-01-01"), summary: `Áp dụng từ 1/3/2020 cho hộp 8 fl oz. ${LONG}` },
   on(story("p3", "vietnam", "gmp_quality", 2, "Tin mẫu Việt Nam về chất lượng"), "2099-03-01"),
   story("p4", "world", "approval", 2, "Tin mẫu thế giới về phê duyệt"),
   story("p6", "vietnam", "recall_safety", 2, "Tin mẫu thu hồi một lô thuốc"),

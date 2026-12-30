@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { supabaseKey, supabaseUrl } from "./env";
-import { padDates, relatedTo, searchForms, STORY_COLUMNS, today, TOP_PRIORITY, type Filters, type Story } from "./news";
+import { relatedTo, searchForms, STORY_COLUMNS, tidyText, today, TOP_PRIORITY, type Filters, type Story } from "./news";
 
 export const STORIES_TAG = "stories";
 export const PAGE_SIZE = 30;
@@ -24,8 +24,8 @@ function publicClient(cached: boolean) {
   });
 }
 
-/** Mọi tin ra khỏi file này đều viết ngày dạng DD/MM/YYYY. */
-const tidy = (s: Story): Story => ({ ...s, title: padDates(s.title), summary: padDates(s.summary), why_it_matters: padDates(s.why_it_matters) });
+/** Mọi tin ra khỏi file này đều đã qua tidyText. */
+const tidy = (s: Story): Story => ({ ...s, title: tidyText(s.title), summary: tidyText(s.summary), why_it_matters: tidyText(s.why_it_matters) });
 
 const latest = (cached: boolean) => publicClient(cached)
   .from("stories")

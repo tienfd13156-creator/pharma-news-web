@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byEffectiveDay, cleanSearch, countdown, filterHref, formatMoment, isDay, padDates, parseFilters, relatedTo, searchForms, storyDay, today } from "../lib/news.ts";
+import { byEffectiveDay, cleanSearch, countdown, filterHref, formatMoment, isDay, keepUnits, padDates, parseFilters, relatedTo, searchForms, storyDay, today } from "../lib/news.ts";
 
 test("bỏ qua bộ lọc không hợp lệ", () => {
   assert.deepEqual(parseFilters({ khu_vuc: "toString", chu_de: "x", trang: "-2" }), {
@@ -53,4 +53,10 @@ test("ngày trong nội dung tin luôn là DD/MM/YYYY, số văn bản giữ ngu
   assert.deepEqual(searchForms("từ 01/03/2027"), ["từ 01/03/2027", "từ 1/3/2027"]);
   assert.deepEqual(searchForms("thuốc"), ["thuốc"]);
   assert.equal(formatMoment("2026-03-05T01:02:03Z"), "05/03/2026, 08:02");
+});
+
+test("số và đơn vị không bị tách dòng", () => {
+  const seen = (s: string) => keepUnits(s).replaceAll("\u00a0", "~");
+  assert.equal(seen("hộp 8 fl oz tại Mỹ, 0,3 mg/kg, 3,8 tỷ USD, 250 mg."), "hộp 8~fl~oz tại Mỹ, 0,3~mg/kg, 3,8~tỷ~USD, 250~mg.");
+  for (const same of ["52 lô dinh dưỡng", "3 giờ", "2 loại", "5 gói"]) assert.equal(seen(same), same);
 });

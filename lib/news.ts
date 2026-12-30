@@ -109,6 +109,14 @@ const FULL_DATE = /(?<![\d/])(\d{1,2})\/(\d{1,2})\/(20\d\d|19\d\d)(?![\d/])/g;
 export const padDates = (text: string) => text.replace(FULL_DATE, (all, d: string, m: string, y: string) =>
   +d >= 1 && +d <= 31 && +m >= 1 && +m <= 12 ? `${d.padStart(2, "0")}/${m.padStart(2, "0")}/${y}` : all);
 
+const MEASURE = /(\d) (?:(?:tỷ|triệu|nghìn) (?:USD|EUR|đồng)|fl oz|tỷ|triệu|nghìn|oz|mg|mcg|µg|μg|ng|g|kg|mL|ml|L|lít|IU|UI|USD|EUR|đồng|%|°C)(?![\p{L}\p{N}])/gu;
+
+/** Số và đơn vị nối bằng dấu cách không ngắt, nên "8 fl oz" hay "250 mg" không bị tách ra hai dòng. */
+export const keepUnits = (text: string) => text.replace(MEASURE, (all) => all.replaceAll(" ", "\u00a0"));
+
+/** Cách hiện mọi đoạn chữ của tin. */
+export const tidyText = (text: string) => keepUnits(padDates(text));
+
 /** Kho tin có cả 1/3/2027 lẫn 01/03/2027, nên tìm ngày thì tìm cả hai cách viết. */
 export const searchForms = (q: string) => [...new Set([q, padDates(q), q.replace(FULL_DATE, (_, d: string, m: string, y: string) => `${+d}/${+m}/${y}`)])];
 

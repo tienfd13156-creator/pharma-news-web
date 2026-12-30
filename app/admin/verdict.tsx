@@ -1,4 +1,4 @@
-import { formatMoment, numericDay, padDates, REGIONS, TOPICS } from "@/lib/news";
+import { formatMoment, numericDay, REGIONS, tidyText, TOPICS } from "@/lib/news";
 
 type Change = { field: string; from: string; to: string };
 /** Một lần agent duyệt tin (/duyet-tin) xem tin, lấy từ bảng `reviews`. */
@@ -22,7 +22,7 @@ export function Verdict({ review: { verdict, note, changes, created_at } }: { re
       <h3 data-status={verdict === "held" ? "draft" : "published"}>
         {verdict === "held" ? "Agent giữ lại" : "Agent đã đăng"} <time dateTime={created_at}>{formatMoment(created_at)}</time>
       </h3>
-      <p>{padDates(note)}</p>
+      <p>{tidyText(note)}</p>
       {changes.length > 0 && (
         <details>
           <summary>Agent đã sửa {changes.length} chỗ</summary>

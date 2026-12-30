@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { StoryMeta } from "@/components/story-card";
 import { Title } from "@/components/title";
-import { formatMoment, isStatus, numericDay, padDates, STATUSES, STORY_COLUMNS, type Status, type Story } from "@/lib/news";
+import { formatMoment, isStatus, numericDay, STATUSES, STORY_COLUMNS, tidyText, type Status, type Story } from "@/lib/news";
 import { logout } from "./actions";
 import { ReviewDesk } from "./bulk";
 import { ReviewForm } from "./review-form";
@@ -45,15 +45,15 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
             <label className="pick"><input type="checkbox" name="ids" value={s.id} form="bulk" />Chọn tin này</label>
           )}
           <StoryMeta story={s} />
-          <h2><Title text={padDates(s.title)} /></h2>
-          <p className="teaser">{padDates(s.summary)}</p>
+          <h2><Title text={tidyText(s.title)} /></h2>
+          <p className="teaser">{tidyText(s.summary)}</p>
           {s.effective_on && <p>Mốc áp dụng: <strong>{numericDay(s.effective_on)}</strong></p>}
           {s.reviews.map((r) => <Verdict key={r.created_at} review={r} />)}
           <details className="full">
             <summary>Đọc đầy đủ và {s.articles.length} nguồn</summary>
-            <p>{padDates(s.summary)}</p>
+            <p>{tidyText(s.summary)}</p>
             <h3>Vì sao quan trọng</h3>
-            <p>{padDates(s.why_it_matters)}</p>
+            <p>{tidyText(s.why_it_matters)}</p>
             <h3>Nguồn để đối chiếu</h3>
             <ul className="sources">
               {s.articles.map((a) => (

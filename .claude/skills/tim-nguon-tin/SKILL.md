@@ -99,7 +99,7 @@ select internal.ingest_story('<id lượt chạy>'::uuid, $tin${ ... }$tin$::jso
 | Trường | Nội dung |
 | :-- | :-- |
 | `slug` | chữ thường không dấu, nối bằng gạch ngang, kèm ngày, tối đa khoảng 80 ký tự |
-| `title` | tiếng Việt, cụ thể, không giật gân |
+| `title` | tiếng Việt, cụ thể, không giật gân; đơn vị ít dùng ở Việt Nam (fl oz, oz, lb, °F, gallon) thì đổi sang hệ mét, ở mọi đoạn chữ của tin. Quy cách sản phẩm giữ số gốc trong ngoặc ở `summary`: "hộp 237 mL (8 fl oz)" |
 | `summary` | 2-4 câu: ai, việc gì, khi nào, số liệu chính; ngày trong mọi đoạn chữ viết đủ DD/MM/YYYY, như 01/03/2027 |
 | `why_it_matters` | 1-2 câu: người làm RA/QA ở Việt Nam cần làm hoặc theo dõi gì. Tin nước ngoài chưa thấy tác động tới Việt Nam thì nói đúng như vậy, ví dụ "thông cáo không nhắc tới Việt Nam" |
 | `region` | `vietnam` hoặc `world` |

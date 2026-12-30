@@ -264,7 +264,7 @@ test("chân trang dẫn tới các trang chính sách và RSS", async ({ page, c
   expect(feed.titles, "RSS không được lộ tin nháp").not.toContainEqual(expect.stringContaining("nháp"));
 });
 
-test("ngày hiện thống nhất dạng DD/MM/YYYY và tìm được theo cách viết đó", async ({ page }) => {
+test("ngày hiện dạng DD/MM/YYYY, tìm được theo cách viết đó; số không rời đơn vị", async ({ page }) => {
   for (const url of ["/", "/hieu-luc", "/tin/tin-p2", "/bao-mat"]) {
     await page.goto(url);
     const times = await page.locator("time").allTextContents();
@@ -274,5 +274,19 @@ test("ngày hiện thống nhất dạng DD/MM/YYYY và tìm được theo cách
   await page.goto("/?q=01/03/2020");
   await expect(page.locator("article")).toHaveCount(1);
   await page.locator("article a").click();
-  await expect(page.locator(".story .lead")).toContainText("Áp dụng từ 01/03/2020.");
+  await expect(page.locator(".story .lead")).toContainText("Áp dụng từ 01/03/2020");
+  // Thu hẹp dần khung chữ: "8 fl oz" luôn nằm trọn trên một dòng.
+  const split = await page.locator(".story .lead").evaluate((p) => {
+    const node = p.firstChild!, start = node.textContent!.indexOf("8\u00a0fl"), range = document.createRange();
+    range.setStart(node, start);
+    range.setEnd(node, start + 7);
+    const bad: number[] = [];
+    for (let width = 340; width >= 120; width -= 5) {
+      (p as HTMLElement).style.width = `${width}px`;
+      if (new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size !== 1) bad.push(width);
+    }
+    return { start, bad };
+  });
+  expect(split.start).toBeGreaterThan(0);
+  expect(split.bad, "số và đơn vị bị tách dòng").toEqual([]);
 });

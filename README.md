@@ -70,7 +70,7 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 
 ## Quy ước
 
-- Ngày trên web luôn là DD/MM/YYYY. Ngày đầy đủ viết trong nội dung tin (1/3/2027) được web tự thêm số 0 khi hiện; kho tin giữ nguyên.
+- Ngày trên web luôn là DD/MM/YYYY. Ngày đầy đủ viết trong nội dung tin (1/3/2027) được web tự thêm số 0 khi hiện; kho tin giữ nguyên. Số và đơn vị (8 fl oz, 250 mg) luôn nằm trên cùng một dòng (`tidyText` trong `lib/news.ts`).
 - Đăng hoặc gỡ tin ở `/admin` có hiệu lực ngay. Tin do agent đăng, hoặc sửa thẳng trong Supabase, thì web cập nhật sau khoảng 5 phút.
 - `priority = 1` được hiểu là quan trọng nhất và gắn nhãn "Nổi bật".
 
