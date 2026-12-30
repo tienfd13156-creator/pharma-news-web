@@ -28,7 +28,8 @@ Chạy từng câu một, vì công cụ chỉ trả về kết quả của câu
 
 ```sql
 -- Tin nháp chưa xem, hoặc đã đổi từ lần xem trước. `seen` dùng lại ở bước 4.
-select * from internal.review_queue order by created_at;
+select q.*, s.effective_on from internal.review_queue q
+join public.stories s using (id) order by q.created_at;
 
 -- Mọi tin, để dò trùng
 select id, title, news_date, status from public.stories
@@ -47,7 +48,7 @@ Xong khi mỗi bài có một dòng kết quả theo mẫu của checklist bài 
 
 ## Bước 3. Đối chiếu tin
 
-Tách tiêu đề, tóm tắt và "Vì sao quan trọng" của từng tin thành từng dữ kiện (tên, số, ngày, trạng thái, hành động) và ghi ra tệp tạm, mỗi dữ kiện một dòng:
+Tách tiêu đề, tóm tắt, "Vì sao quan trọng" và `effective_on` của từng tin thành từng dữ kiện (tên, số, ngày, trạng thái, hành động) và ghi ra tệp tạm, mỗi dữ kiện một dòng:
 
 ```
 đạt | <dữ kiện> | "<đoạn nguồn, tối đa 20 từ>" | <địa chỉ>
