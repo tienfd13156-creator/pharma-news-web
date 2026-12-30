@@ -245,6 +245,7 @@ test("chân trang dẫn tới các trang chính sách và RSS", async ({ page, c
   for (const name of ["Điều khoản sử dụng", "Chính sách bảo mật", "Cookies"]) {
     await foot.getByRole("link", { name }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expect(page.locator("a[href^='mailto:']"), "email có ở trang chính sách và chân trang").toHaveCount(2);
     await expectNoSideways(page);
     await expectTall(page);
   }

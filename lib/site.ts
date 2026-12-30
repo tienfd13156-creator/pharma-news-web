@@ -9,7 +9,7 @@ export const SITE: {
 } = {
   name: "Pharma News",
   description: "Tóm tắt tin ngành dược Việt Nam và thế giới mỗi ngày, luôn kèm nguồn gốc.",
-  email: "",
+  email: "tienfd13156@gmail.com",
   phone: "",
   // Mỗi dòng một ý: đơn vị chủ quản, số giấy phép, người chịu trách nhiệm nội dung, địa chỉ.
   publisher: [],
