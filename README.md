@@ -86,7 +86,7 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 
 - Email, điện thoại, đơn vị chủ quản và mạng xã hội điền trong `lib/site.ts`; mục để trống thì không hiện.
 - Ba trang `/dieu-khoan`, `/bao-mat`, `/cookies` mô tả đúng những gì web đang làm. Thêm công cụ đo truy cập, quảng cáo, biểu mẫu, cookie hoặc mục `localStorage` mới thì sửa các trang này và đổi `POLICY_DAY` trong `lib/site.ts`.
-- `/rss.xml` có 30 tin mới nhất. Đường dẫn trong đó lấy từ `NEXT_PUBLIC_SITE_URL`.
+- `/rss.xml` có 30 tin mới nhất. Đường dẫn trong đó lấy từ `NEXT_PUBLIC_SITE_URL`; trên Vercel, chưa đặt biến này thì dùng tên miền chính của project.
 
 ## Giao diện
 

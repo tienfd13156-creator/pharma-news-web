@@ -3,6 +3,7 @@ import { Radio_Canada } from "next/font/google";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { siteUrl } from "@/lib/env";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -10,7 +11,7 @@ import "./globals.css";
 const font = Radio_Canada({ subsets: ["vietnamese", "latin", "latin-ext"], axes: ["wdth"], variable: "--font" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: siteUrl(),
   title: { default: SITE.name, template: `%s | ${SITE.name}` },
   description: SITE.description,
   alternates: { types: { "application/rss+xml": "/rss.xml" } },
