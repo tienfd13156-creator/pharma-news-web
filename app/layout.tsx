@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Radio_Canada } from "next/font/google";
 import Link from "next/link";
+import { SiteFooter } from "@/components/site-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 // Chữ I, l và số 1 khác hẳn nhau, cần cho số lô và số đăng ký. Trục wdth để thu hẹp tiêu đề dài.
@@ -9,8 +11,9 @@ const font = Radio_Canada({ subsets: ["vietnamese", "latin", "latin-ext"], axes:
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: { default: "Pharma News", template: "%s | Pharma News" },
-  description: "Tóm tắt tin ngành dược Việt Nam và thế giới mỗi ngày, luôn kèm nguồn gốc.",
+  title: { default: SITE.name, template: `%s | ${SITE.name}` },
+  description: SITE.description,
+  alternates: { types: { "application/rss+xml": "/rss.xml" } },
 };
 
 /** Màu thanh trình duyệt trên điện thoại, trùng --brand trong globals.css. */
@@ -38,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <ThemeToggle />
         </header>
         <div id="noi-dung" tabIndex={-1}>{children}</div>
+        <SiteFooter />
       </body>
     </html>
   );

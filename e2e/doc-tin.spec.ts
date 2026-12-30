@@ -238,3 +238,27 @@ test("bảng sắp có hiệu lực: chỉ hiện mốc chưa qua, mở được
   await page.goto("/tin/tin-p2");
   await expect(page.locator(".facts"), "mốc đã qua thì không đếm ngược").toContainText("Mốc áp dụng01/01/2020Đơn vị");
 });
+
+test("chân trang dẫn tới các trang chính sách và RSS", async ({ page, context }) => {
+  await page.goto("/");
+  const foot = page.getByRole("contentinfo");
+  for (const name of ["Điều khoản sử dụng", "Chính sách bảo mật", "Cookies"]) {
+    await foot.getByRole("link", { name }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    await expectNoSideways(page);
+    await expectTall(page);
+  }
+  expect(await context.cookies(), "trang Cookies nói rằng đọc tin không có cookie").toEqual([]);
+  expect(await page.evaluate(() => Object.keys(localStorage)), "mục lưu trên máy phải có trong trang Cookies").toEqual(["visit"]);
+
+  await expect(foot.getByRole("link", { name: "RSS" })).toHaveAttribute("href", "/rss.xml");
+  const rss = await page.request.get("/rss.xml");
+  expect(rss.headers()["content-type"]).toContain("application/rss+xml");
+  const feed = await page.evaluate((text) => {
+    const doc = new DOMParser().parseFromString(text, "text/xml");
+    return { error: doc.querySelector("parsererror")?.textContent, titles: [...doc.querySelectorAll("item > title")].map((t) => t.textContent) };
+  }, await rss.text());
+  expect(feed.error).toBeUndefined();
+  expect(feed.titles).toHaveLength(7);
+  expect(feed.titles, "RSS không được lộ tin nháp").not.toContainEqual(expect.stringContaining("nháp"));
+});

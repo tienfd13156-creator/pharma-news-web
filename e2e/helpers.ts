@@ -21,7 +21,7 @@ export async function expectNoSideways(page: Page) {
 
 /** Nút và liên kết đứng riêng phải cao ít nhất 44px. */
 export async function expectTall(page: Page) {
-  const low = await page.locator(".site a, .button, .tabs a, .topics nav a, summary, .back, .toggle, .panel-head a").evaluateAll((list) =>
+  const low = await page.locator(".site a, .button, .tabs a, .topics nav a, summary, .back, .toggle, .panel-head a, .foot a").evaluateAll((list) =>
     list.filter((e) => e.getClientRects().length && (e as HTMLElement).offsetHeight < 44).map((e) => e.textContent));
   expect(low, "nút thấp hơn 44px").toEqual([]);
 }

@@ -82,6 +82,12 @@ Web đang chạy tại https://pharma-news-web.vercel.app (project Vercel `pharm
 - Bảng "Sắp có hiệu lực" hiện 5 văn bản gần ngày áp dụng nhất, lấy từ cột `effective_on`; đủ các mốc ở `/hieu-luc`. Agent tìm tin điền cột này, agent duyệt tin đối chiếu và sửa theo nguồn, người duyệt sửa được ở `/admin`. Qua ngày áp dụng thì tin tự rời bảng.
 - Cuối trang đọc có tối đa 4 tin liên quan: cùng chủ đề hoặc cùng đơn vị, chọn trong 100 tin mới nhất.
 
+## Chân trang, chính sách và RSS
+
+- Email, điện thoại, đơn vị chủ quản và mạng xã hội điền trong `lib/site.ts`; mục để trống thì không hiện.
+- Ba trang `/dieu-khoan`, `/bao-mat`, `/cookies` mô tả đúng những gì web đang làm. Thêm công cụ đo truy cập, quảng cáo, biểu mẫu, cookie hoặc mục `localStorage` mới thì sửa các trang này và đổi `POLICY_DAY` trong `lib/site.ts`.
+- `/rss.xml` có 30 tin mới nhất. Đường dẫn trong đó lấy từ `NEXT_PUBLIC_SITE_URL`.
+
 ## Giao diện
 
 Trình bày tin theo tinh thần tờ hướng dẫn sử dụng thuốc:
