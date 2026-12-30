@@ -2,11 +2,12 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { supabaseKey, supabaseUrl } from "./env";
-import { relatedTo, STORY_COLUMNS, TOP_PRIORITY, type Filters, type Story } from "./news";
+import { relatedTo, STORY_COLUMNS, today, TOP_PRIORITY, type Filters, type Story } from "./news";
 
 export const STORIES_TAG = "stories";
 export const PAGE_SIZE = 30;
 const PANEL_SIZE = 5;
+const PANEL_POOL = PANEL_SIZE * 3 + 1; // đủ dư sau khi bỏ tin đã nằm ở bảng khác
 const RELATED_POOL = 100;
 
 /** Client ẩn danh: RLS chỉ trả về tin đã đăng. Lưu cache 5 phút, trừ khi tìm kiếm. */
@@ -32,25 +33,48 @@ const latest = (cached: boolean) => publicClient(cached)
   .order("created_at", { ascending: false })
   .order("id");
 
-/** Trang chủ: hai bảng tin quan trọng và lưới tin mới nhất. Một tin chỉ hiện ở một chỗ. */
+/** Văn bản chưa tới ngày áp dụng, gần nhất trước. */
+export async function upcomingStories(limit = 100): Promise<Story[]> {
+  const { data, error } = await publicClient(true)
+    .from("stories")
+    .select(STORY_COLUMNS)
+    .eq("status", "published")
+    .gte("effective_on", today())
+    .order("effective_on")
+    .order("priority")
+    .order("news_date", { ascending: false, nullsFirst: false })
+    .order("id")
+    .limit(limit)
+    .overrideTypes<Story[], { merge: false }>();
+  if (error) throw new Error(`Không đọc được mốc áp dụng: ${error.message}`);
+  return data;
+}
+
+/**
+ * Trang chủ: các bảng tin và lưới tin mới nhất. Một tin chỉ hiện ở một chỗ, trừ tin chính:
+ * bảng "Sắp có hiệu lực" phải đủ mốc gần nhất nên vẫn nhắc lại tin đó.
+ */
 export async function homeStories() {
-  const [page, top, recall] = await Promise.all([
+  const [page, top, recall, upcoming] = await Promise.all([
     listStories({ page: 1 }),
-    latest(true).eq("priority", TOP_PRIORITY).limit(PANEL_SIZE + 1).overrideTypes<Story[], { merge: false }>(),
-    latest(true).eq("topic", "recall_safety").limit(PANEL_SIZE * 2 + 1).overrideTypes<Story[], { merge: false }>(),
+    latest(true).eq("priority", TOP_PRIORITY).limit(PANEL_POOL).overrideTypes<Story[], { merge: false }>(),
+    latest(true).eq("topic", "recall_safety").limit(PANEL_POOL).overrideTypes<Story[], { merge: false }>(),
+    upcomingStories(PANEL_SIZE),
   ]);
   const error = top.error ?? recall.error;
   if (error) throw new Error(`Không đọc được tin trang chủ: ${error.message}`);
   const lead = top.data![0] ?? page.stories[0];
-  const shown = new Set([lead?.id]);
+  const shown = new Set([lead?.id, ...upcoming.map((s) => s.id)]);
   const take = (list: Story[], size = list.length) => {
     const items = list.filter((s) => !shown.has(s.id)).slice(0, size);
     items.forEach((s) => shown.add(s.id));
     return items;
   };
   const recalls = take(recall.data!, PANEL_SIZE);
-  const tops = take(top.data!, PANEL_SIZE);
-  return { lead, recalls, tops, feed: take(page.stories), hasNext: page.hasNext };
+  // Dưới 3 tin thì bảng gần như trống: để chúng ở lưới, vẫn có nhãn "Nổi bật".
+  const rest = top.data!.filter((s) => !shown.has(s.id));
+  const tops = rest.length > 2 ? take(rest, PANEL_SIZE) : [];
+  return { lead, upcoming, recalls, tops, feed: take(page.stories), hasNext: page.hasNext };
 }
 
 export async function listStories({ region, topic, q, page }: Filters) {

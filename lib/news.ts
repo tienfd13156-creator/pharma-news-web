@@ -43,13 +43,14 @@ export type Story = {
   priority: number;
   status: Status;
   news_date: string | null;
+  effective_on: string | null; // ngày văn bản trong tin bắt đầu áp dụng
   published_at: string | null;
   created_at: string;
   articles: Article[];
 };
 
 export const STORY_COLUMNS =
-  "id,slug,title,summary,why_it_matters,region,topic,organizations,priority,status,news_date,published_at,created_at,articles(id,title,url,published_on,sources(name,domain))";
+  "id,slug,title,summary,why_it_matters,region,topic,organizations,priority,status,news_date,effective_on,published_at,created_at,articles(id,title,url,published_on,sources(name,domain))";
 
 const has = <T extends object>(obj: T, key: unknown): key is keyof T =>
   typeof key === "string" && Object.hasOwn(obj, key);
@@ -100,6 +101,27 @@ export function formatDay(day: string): string {
   return new Date(`${day}T12:00:00Z`).toLocaleDateString("vi-VN", {
     weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC",
   });
+}
+
+/** 2027-03-01 thành 01/03/2027. */
+export const numericDay = (day: string) => day.split("-").reverse().join("/");
+
+export const isDay = (v: string) => /^20\d\d-\d\d-\d\d$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.startsWith(v) === true;
+
+export const today = (now = new Date()) => now.toLocaleDateString("en-CA", { timeZone: VN });
+
+/** Thời gian còn lại tới một ngày chưa qua: đếm ngày trong 3 tháng cuối, xa hơn thì đếm tháng. */
+export function countdown(day: string, from = today()): string {
+  const days = Math.round((Date.parse(day) - Date.parse(from)) / 86_400_000);
+  if (days <= 0) return "từ hôm nay";
+  return days <= 90 ? `còn ${days} ngày` : `còn khoảng ${Math.round(days / 30.4)} tháng`;
+}
+
+/** Gom các tin đã xếp theo mốc áp dụng thành từng ngày. */
+export function byEffectiveDay<T extends Pick<Story, "effective_on">>(stories: T[]): [string, T[]][] {
+  const days = new Map<string, T[]>();
+  for (const s of stories) if (s.effective_on) days.set(s.effective_on, [...(days.get(s.effective_on) ?? []), s]);
+  return [...days];
 }
 
 export function sourceNames(s: Story): string[] {

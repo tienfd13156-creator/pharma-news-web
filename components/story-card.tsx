@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Digest } from "@/components/digest";
 import { NewBadge } from "@/components/new-badge";
 import { Specimen } from "@/components/specimen";
 import { Title } from "@/components/title";
 import type { DigestCard } from "@/lib/digest";
 import { figureImage, figureOf, otherFigure, type Figure } from "@/lib/figures";
-import { formatDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
+import { countdown, formatDay, numericDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
 
 export function StoryMeta({ story, day, source, badge }: { story: Story; day?: string; source?: string; badge?: boolean }) {
   return (
@@ -79,20 +80,36 @@ function digestCard(s: Story): DigestCard {
 /** `stories` xếp theo mức quan trọng. */
 export const DigestButton = ({ stories }: { stories: Story[] }) => <Digest cards={stories.map(digestCard)} />;
 
-/** Bảng nhiều tiêu đề trong một ô cao. */
-export function PanelTile({ id, title, stories, more }: { id: string; title: string; stories: Story[]; more?: string }) {
+type Row = { story: Story };
+const NewsRow = ({ story }: Row) => (
+  <span className="meta"><NewBadge at={postedAt(story)} /><span>{REGIONS[story.region]}</span><time dateTime={storyDay(story)}>{shortDay(story)}</time></span>
+);
+
+export const UpcomingRow = ({ story }: Row) => story.effective_on && (
+  <span className="meta"><NewBadge at={postedAt(story)} /><time dateTime={story.effective_on}>{numericDay(story.effective_on)}</time><span>{countdown(story.effective_on)}</span></span>
+);
+
+export const TopicRow = ({ story }: Row) => (
+  <span className="meta"><NewBadge at={postedAt(story)} /><span>{TOPICS[story.topic]}</span><span>{REGIONS[story.region]}</span></span>
+);
+
+type Panel = { id: string; title: string; stories: Story[]; more?: string; note?: string; row?: (props: Row) => ReactNode };
+
+/** Bảng nhiều tiêu đề trong một ô cao. `row`: dòng phụ dưới mỗi tiêu đề. */
+export function PanelTile({ id, title, stories, more, note, row: Meta = NewsRow }: Panel) {
   if (!stories.length) return null;
   return (
     <section className={`tile panel panel-${id}${stories.length > 2 ? "" : " short"}`} aria-labelledby={id}>
       <div className="panel-head">
         <h2 id={id}>{title}</h2>
         {more && <Link href={more} aria-label={`Tất cả tin ${title}`}>Tất cả</Link>}
+        {note && <span className="muted">{note}</span>}
       </div>
       <ul>
         {stories.map((s) => (
           <li key={s.id}>
             <Link href={href(s)}><Title text={s.title} /></Link>
-            <span className="meta"><NewBadge at={postedAt(s)} /><span>{REGIONS[s.region]}</span><time dateTime={storyDay(s)}>{shortDay(s)}</time></span>
+            <Meta story={s} />
           </li>
         ))}
       </ul>

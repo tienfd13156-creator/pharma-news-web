@@ -5,7 +5,7 @@ import { Specimen } from "@/components/specimen";
 import { StoryMeta, StoryTiles } from "@/components/story-card";
 import { Title } from "@/components/title";
 import { figureOf } from "@/lib/figures";
-import { formatDay, storyDay } from "@/lib/news";
+import { countdown, formatDay, numericDay, storyDay, today } from "@/lib/news";
 import { getStory, relatedStories } from "@/lib/stories";
 
 async function load(params: PageProps<"/tin/[slug]">["params"]) {
@@ -42,6 +42,12 @@ export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
         <p className="muted small">Bản tóm tắt do AI soạn. Hãy đối chiếu nguồn gốc trước khi dùng cho công việc.</p>
       </article>
       <div className="facts">
+        {s.effective_on && (
+          <section>
+            <h2>Mốc áp dụng</h2>
+            <p><time dateTime={s.effective_on}>{numericDay(s.effective_on)}</time>{s.effective_on >= today() && `, ${countdown(s.effective_on)}`}</p>
+          </section>
+        )}
         {s.organizations.length > 0 && <section><h2>Đơn vị liên quan</h2>{s.organizations.map((o) => <p key={o}>{o}</p>)}</section>}
         <section>
           <h2>Nguồn gốc</h2>
@@ -49,7 +55,7 @@ export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
             {s.articles.map((a) => (
               <li key={a.id}>
                 <a href={a.url} target="_blank" rel="noopener noreferrer">{a.title}</a>
-                <span className="muted small">{a.sources?.name}{a.published_on && `, ${a.published_on.split("-").reverse().join("/")}`}</span>
+                <span className="muted small">{a.sources?.name}{a.published_on && `, ${numericDay(a.published_on)}`}</span>
               </li>
             ))}
           </ul>

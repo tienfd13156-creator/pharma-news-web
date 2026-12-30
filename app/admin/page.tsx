@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { StoryMeta } from "@/components/story-card";
 import { Title } from "@/components/title";
-import { formatDay, isStatus, STATUSES, STORY_COLUMNS, storyDay, type Status, type Story } from "@/lib/news";
+import { formatDay, isStatus, numericDay, STATUSES, STORY_COLUMNS, storyDay, type Status, type Story } from "@/lib/news";
 import { logout } from "./actions";
 import { ReviewDesk } from "./bulk";
 import { ReviewForm } from "./review-form";
@@ -47,6 +47,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <StoryMeta story={s} day={formatDay(storyDay(s))} />
           <h2><Title text={s.title} /></h2>
           <p className="teaser">{s.summary}</p>
+          {s.effective_on && <p>Mốc áp dụng: <strong>{numericDay(s.effective_on)}</strong></p>}
           {s.reviews.map((r) => <Verdict key={r.created_at} review={r} />)}
           <details className="full">
             <summary>Đọc đầy đủ và {s.articles.length} nguồn</summary>

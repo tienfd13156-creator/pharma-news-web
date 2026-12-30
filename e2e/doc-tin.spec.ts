@@ -223,3 +223,18 @@ test("thanh trên đầu trang không tràn ở các bề rộng máy tính", as
     expect(button!.x + button!.width, `bề rộng ${width}`).toBeLessThanOrEqual(toggle!.x);
   }
 });
+
+test("bảng sắp có hiệu lực: chỉ hiện mốc chưa qua, mở được danh sách đầy đủ và bài", async ({ page }) => {
+  await page.goto("/");
+  const panel = page.getByRole("region", { name: "Sắp có hiệu lực" });
+  await expect(panel.getByRole("listitem")).toHaveCount(1);
+  await expect(panel.getByRole("listitem")).toContainText(/Tin mẫu Việt Nam về chất lượng.*01\/03\/2099.*còn khoảng \d+ tháng/);
+  await panel.getByRole("link", { name: "Tất cả tin Sắp có hiệu lực" }).click();
+  await expect(page).toHaveURL(/\/hieu-luc$/);
+  await expectNoSideways(page);
+  await expectTall(page);
+  await page.getByRole("region", { name: "01/03/2099" }).getByRole("link", { name: "Tin mẫu Việt Nam về chất lượng" }).click();
+  await expect(page.locator(".facts")).toContainText("Mốc áp dụng01/03/2099, còn khoảng");
+  await page.goto("/tin/tin-p2");
+  await expect(page.locator(".facts"), "mốc đã qua thì không đếm ngược").toContainText("Mốc áp dụng01/01/2020Đơn vị");
+});

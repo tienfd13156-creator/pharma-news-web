@@ -75,6 +75,27 @@ test.describe("người duyệt", () => {
     await expect(card.getByRole("heading", { level: 2 })).toHaveText("Tiêu đề đã sửa");
   });
 
+  test("sửa mốc áp dụng thì tin vào bảng sắp có hiệu lực, xóa mốc thì ra", async ({ page }) => {
+    const card = page.locator("article").first();
+    const title = await card.getByRole("heading", { level: 2 }).innerText();
+    await card.locator(".edit summary").click();
+    await card.getByLabel(/Mốc áp dụng/).fill("2098-07-01");
+    await card.getByRole("button", { name: "Lưu thay đổi" }).click();
+    await expect(card.getByText("Mốc áp dụng: 01/07/2098")).toBeVisible();
+    await card.getByRole("button", { name: "Đăng tin" }).click();
+    await expect(page.locator("article")).toHaveCount(3);
+    await page.goto("/");
+    await expect(page.getByRole("region", { name: "Sắp có hiệu lực" }).getByRole("link", { name: title })).toBeVisible();
+    await page.goto("/admin?trang_thai=published");
+    const posted = page.locator("article").filter({ hasText: title });
+    await posted.locator(".edit summary").click();
+    await posted.getByLabel(/Mốc áp dụng/).fill("");
+    await posted.getByRole("button", { name: "Lưu thay đổi" }).click();
+    await expect(posted.getByText("Mốc áp dụng: 01/07/2098")).toHaveCount(0);
+    await page.goto("/hieu-luc");
+    await expect(page.getByRole("link", { name: title })).toHaveCount(0);
+  });
+
   test("đăng một tin thì lên trang chủ ngay", async ({ page }) => {
     const card = page.locator("article").first();
     const title = await card.getByRole("heading", { level: 2 }).innerText();
