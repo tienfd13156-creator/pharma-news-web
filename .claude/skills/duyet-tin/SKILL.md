@@ -81,7 +81,7 @@ select internal.review_story('<id>', '<seen>', $duyet${
 
 | `field` | `from` | `to` |
 | :-- | :-- | :-- |
-| `title`, `summary`, `why_it_matters` | đoạn đang có, chép nguyên văn, đủ dài để chỉ xuất hiện một lần | đoạn thay, ngày viết đủ DD/MM/YYYY; trống là bỏ đoạn đó |
+| `title`, `summary`, `why_it_matters` | đoạn đang có, chép nguyên văn, đủ dài để chỉ xuất hiện một lần | đoạn thay; trống là bỏ đoạn đó |
 | `news_date`, `region`, `topic`, `priority` | giá trị đang có | giá trị mới |
 | `effective_on` | ngày đang có; trống nếu tin chưa có | ngày mới, dạng YYYY-MM-DD; trống là bỏ ngày |
 | `organizations` | tên đang có | tên mới; trống là bỏ |
