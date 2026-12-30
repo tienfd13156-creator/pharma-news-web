@@ -74,7 +74,7 @@ select internal.review_story('<id>', '<seen>', $duyet${
 | Trường | Nội dung |
 | :-- | :-- |
 | `verdict` | `published`: áp dụng `edits`, `articles` rồi đăng. `held`: giữ nháp, chỉ kèm `note` |
-| `note` | 1-3 câu cho người dùng đọc ở `/admin`, không dùng số mục hay thuật ngữ của checklist. Giữ nháp: tin viết gì, nguồn viết gì, cần gì để đăng được. Đăng: đã đối chiếu với văn bản hoặc nguồn nào |
+| `note` | 1-3 câu cho người dùng đọc ở `/admin`, không dùng số mục hay thuật ngữ của checklist. Giữ nháp: mọi dòng `chưa đạt` của tin ở bước 3 (tin viết gì, nguồn viết gì) và cần gì để đăng được, vì người dùng đọc xong có thể bấm đăng ngay. Đăng: đã đối chiếu với văn bản hoặc nguồn nào |
 | `edits` | các chỗ sửa, áp dụng lần lượt; `field` theo bảng dưới |
 | `articles` | bài nguồn thêm vào: `url`, `title` (tiêu đề gốc), `source` (tên nguồn), `published_on` (hoặc null) |
 
