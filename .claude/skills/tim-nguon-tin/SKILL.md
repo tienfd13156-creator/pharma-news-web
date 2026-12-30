@@ -107,7 +107,7 @@ select internal.ingest_story('<id lượt chạy>'::uuid, $tin${ ... }$tin$::jso
 | `organizations` | mảng tên cơ quan, công ty |
 | `priority` | 1 quan trọng nhất (tối đa 3 tin mỗi lượt), 2 bình thường, 3 phụ |
 | `news_date` | ngày sự kiện theo mục 3 của checklist, dạng YYYY-MM-DD |
-| `effective_on` | ngày văn bản bắt đầu áp dụng, dạng YYYY-MM-DD, theo mục 6 của checklist; `null` khi là dự thảo, khi nguồn không ghi ngày cụ thể, hoặc khi tin không nói về một văn bản |
+| `effective_on` | ngày văn bản bắt đầu áp dụng theo mục 6 của checklist, dạng YYYY-MM-DD, hoặc null nếu mục đó bảo để trống |
 | `articles` | mảng bài đã đạt, nguồn chính đứng đầu; mỗi bài có `url`, `title` (tiêu đề gốc), `source` (tên nguồn), `published_on` (YYYY-MM-DD, hoặc null nếu trang không ghi) |
 | `existing_story_id` | chỉ dùng khi thêm bài vào tin cũ còn là `draft`: id của tin đó, kèm `articles` chỉ gồm bài mới; bỏ các trường khác |
 

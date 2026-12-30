@@ -56,8 +56,9 @@ test.describe("người duyệt", () => {
     await posted.getByText("Agent đã sửa 4 chỗ").click();
     await expect(posted.getByText("Trước: Khác")).toBeVisible();
     await expect(posted.getByText("Sau: Pháp lý")).toBeVisible();
-    await expect(posted.getByText("Thêm: Thứ Hai, 01/03/2027")).toBeVisible();
     await expect(posted.getByText("Bỏ: Đây là đoạn tóm tắt dài")).toBeVisible();
+    await expect(posted.getByText("Trước: 03/01/2027")).toBeVisible();
+    await expect(posted.getByText("Sau: 01/03/2027")).toBeVisible();
     await expect(posted.getByText("Thêm: https://example.com/van-ban-goc")).toBeVisible();
     await expectNoSideways(page);
     await expectTall(page);

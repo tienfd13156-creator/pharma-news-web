@@ -1,5 +1,5 @@
--- Agent duyệt tin sửa được mốc áp dụng (effective_on): "from" là ngày đang có, "to" là ngày đúng; trống là không có mốc.
--- Mỗi lần sửa vẫn ghi vào reviews.changes. Phần còn lại của hàm giữ nguyên như 20261230000000_agent_review.sql.
+-- Agent duyệt tin sửa được cả mốc áp dụng (effective_on) theo nguồn; chỗ sửa vẫn ghi vào bảng reviews.
+-- Hàm như ở 20261230000000_agent_review.sql, chỉ thêm trường này. `to` trống là xóa mốc.
 create or replace function internal.review_story(p_story uuid, p_seen timestamptz, p jsonb) returns jsonb
 language plpgsql set search_path = '' as $$
 declare
@@ -35,13 +35,15 @@ begin
         end if;
         v_new := to_jsonb(btrim(regexp_replace(replace(v_old, v_from, v_to), ' {2,}', ' ', 'g')));
         if v_new = '""' then raise exception '%: không được để trống', f; end if;
-      elsif f in ('news_date', 'region', 'topic', 'priority') then
+      elsif f in ('news_date', 'effective_on', 'region', 'topic', 'priority') then
         if v_from <> coalesce(to_jsonb(s) ->> f, '') then raise exception '%: đang là %, không phải %', f, to_jsonb(s) ->> f, v_from; end if;
-        v_new := to_jsonb(v_to);
-      elsif f = 'effective_on' then
-        if v_from <> coalesce(s.effective_on::text, '') then raise exception 'effective_on: đang là %, không phải %', coalesce(s.effective_on::text, 'trống'), v_from; end if;
-        if v_to !~ '^(20\d\d-\d\d-\d\d)?$' then raise exception 'effective_on: phải là YYYY-MM-DD hoặc để trống, không phải %', v_to; end if;
-        v_new := coalesce(to_jsonb(nullif(v_to, '')), 'null');
+        if f <> 'effective_on' then
+          v_new := to_jsonb(v_to);
+        elsif v_to = '' or v_to ~ '^20\d\d-\d\d-\d\d$' then
+          s.effective_on := nullif(v_to, '')::date;
+        else
+          raise exception 'effective_on: ngày phải có dạng YYYY-MM-DD, không phải %', v_to;
+        end if;
       elsif f = 'organizations' then
         if v_from <> all (s.organizations) then raise exception 'organizations: không có %', v_from; end if;
         v_new := to_jsonb(case when v_to = '' then array_remove(s.organizations, v_from) else array_replace(s.organizations, v_from, v_to) end);
@@ -68,7 +70,8 @@ begin
       raise exception 'news_date phải nằm trong 30 ngày gần đây, đang là %', s.news_date;
     end if;
     update public.stories set title = s.title, summary = s.summary, why_it_matters = s.why_it_matters, region = s.region,
-      topic = s.topic, priority = s.priority, news_date = s.news_date, effective_on = s.effective_on, organizations = s.organizations, status = 'published'
+      topic = s.topic, priority = s.priority, news_date = s.news_date, effective_on = s.effective_on,
+      organizations = s.organizations, status = 'published'
     where id = s.id;
   end if;
 
