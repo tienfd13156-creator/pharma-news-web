@@ -23,7 +23,7 @@ Tin đạt khi qua đủ 8 mục.
 5. **Thu hồi, vi phạm.** Tên thuốc, hàm lượng, số đăng ký, số lô, hạn dùng, cơ sở sản xuất, mức thu hồi khớp từng ký tự với bản gốc, trừ khoảng trắng thừa khi trích từ PDF.
 6. **Nguồn một phía.** Số liệu và lời khẳng định của doanh nghiệp hoặc hãng luật có "theo <tên>". Kết quả thử nghiệm có giai đoạn và thuốc so sánh. Câu chữ trung tính, không còn từ quảng bá.
 7. **Ngày.** `news_date` là ngày sự kiện; không nguồn nào ghi thì là ngày báo đăng, và tóm tắt nói rõ như vậy. Mỗi dự thảo nêu hạn góp ý, mỗi văn bản đã ban hành nêu ngày hiệu lực, hoặc tóm tắt nói nguồn không nêu.
-8. **Đúng người đọc.** Sự kiện thuộc nhóm "luôn lấy", hoặc nhóm "chọn lọc" với tác động nói được thành lời, theo [bước 3 của agent tìm tin](../tim-nguon-tin/SKILL.md#bước-3-chọn-sự-kiện). Khu vực, chủ đề, ưu tiên đúng. Tiêu đề không nói mạnh hơn tóm tắt.
+8. **Đúng người đọc.** Sự kiện thuộc nhóm "luôn lấy" hoặc "chọn lọc" ở [bước 3 của agent tìm tin](../tim-nguon-tin/SKILL.md#bước-3-chọn-sự-kiện). Khu vực, chủ đề và `priority` đúng theo bước đó, sai thì sửa rồi đăng: tin nước ngoài chưa thấy tác động tới Việt Nam vẫn đăng, ở `priority` 3. Tiêu đề không nói mạnh hơn tóm tắt.
 
 ## Từ chỉ trạng thái
 

@@ -8,7 +8,7 @@ description: Duyệt tin nháp của Pharma News theo checklist rồi đăng, s�
 Người đọc là người làm **RA/QA** (đăng ký thuốc, pháp chế, chất lượng) ở công ty dược Việt Nam. Tin nháp do agent `tim-nguon-tin` ghi vào Supabase, project `pharma-news` (project_id: `bdfjfycnmsiqioxmvawm`). Mỗi lượt **kiểm chứng** từng tin nháp từ nguồn, như chưa ai kiểm tra, rồi cho một kết quả:
 
 - **Đăng**: tin đạt checklist. Tin lên web ngay.
-- **Sửa rồi đăng**: chỗ chưa đạt sửa được bằng đúng điều nguồn đã viết: ngày, số văn bản, từ chỉ trạng thái, câu ghi nguồn, thêm bản gốc, bỏ một câu không có căn cứ.
+- **Sửa rồi đăng**: chỗ chưa đạt sửa được bằng đúng điều nguồn đã viết: ngày, số văn bản, từ chỉ trạng thái, câu ghi nguồn, thêm bản gốc, bỏ một câu không có căn cứ, hoặc xếp lại khu vực, chủ đề, mức ưu tiên.
 - **Giữ nháp**: còn chỗ chưa đạt mà phải đoán mới sửa được. Tin để nguyên, lý do hiện dưới tin ở https://pharma-news-web.vercel.app/admin để người dùng quyết định.
 
 Phân vân thì giữ nháp: tin sai đã đăng có người làm theo, tin giữ lại chỉ chậm vài giờ.

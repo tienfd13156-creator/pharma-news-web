@@ -60,7 +60,7 @@ Xong khi đã đọc tệp tới dòng cuối, mọi câu tìm đã chạy, và 
 Gom các dòng thành **sự kiện**: một văn bản, quyết định, cảnh báo hoặc thương vụ. Nhiều bài về cùng một việc là một sự kiện.
 
 - **Luôn lấy**: văn bản về dược của cơ quan trung ương, mới ban hành hoặc còn hạn góp ý; thu hồi, đình chỉ, xử phạt, cảnh báo an toàn về một thuốc hoặc cơ sở cụ thể; thay đổi về đăng ký thuốc, GMP, kiểm nghiệm; hướng dẫn mới của FDA, EMA, ICH, WHO, PIC/S cho cơ sở sản xuất hoặc đăng ký thuốc. Với mỹ phẩm: chỉ thu hồi và thay đổi quy định.
-- **Chọn lọc**, tối đa 3 tin, khi tác động tới Việt Nam hoặc nguồn cung nguyên liệu là rõ ràng: phê duyệt thuốc lớn, bằng sáng chế, M&A, đấu thầu.
+- **Chọn lọc**, tối đa 3 tin: phê duyệt hoặc ra mắt thuốc lớn, bằng sáng chế, M&A, đấu thầu, thông báo khác của cơ quan quản lý nước ngoài. Chọn trước tin có tác động rõ tới Việt Nam hoặc nguồn cung nguyên liệu; tin nước ngoài chưa thấy tác động đó thì `priority` là 3.
 - **Bỏ**: thông cáo quảng bá, giá cổ phiếu, nghiên cứu giai đoạn sớm, bài tư vấn sức khỏe, lời nhắc chung cho người dân.
 
 Sự kiện xảy ra trước mốc nhưng chưa quá 30 ngày và chưa có trong database vẫn được chọn. Một bài kể nhiều sự kiện chỉ gắn được vào một tin: dùng nó cho sự kiện chính, sự kiện còn lại tìm bài riêng.
@@ -101,7 +101,7 @@ select internal.ingest_story('<id lượt chạy>'::uuid, $tin${ ... }$tin$::jso
 | `slug` | chữ thường không dấu, nối bằng gạch ngang, kèm ngày, tối đa khoảng 80 ký tự |
 | `title` | tiếng Việt, cụ thể, không giật gân |
 | `summary` | 2-4 câu: ai, việc gì, khi nào, số liệu chính |
-| `why_it_matters` | 1-2 câu: người làm RA/QA ở Việt Nam cần làm hoặc theo dõi gì |
+| `why_it_matters` | 1-2 câu: người làm RA/QA ở Việt Nam cần làm hoặc theo dõi gì. Tin nước ngoài chưa thấy tác động tới Việt Nam thì nói đúng như vậy, ví dụ "thông cáo không nhắc tới Việt Nam" |
 | `region` | `vietnam` hoặc `world` |
 | `topic` | `regulatory`, `registration`, `gmp_quality`, `approval`, `recall_safety`, `patent_generic`, `tender_pricing`, `supply_chain`, `business`, `research` hoặc `other` |
 | `organizations` | mảng tên cơ quan, công ty |
