@@ -3,7 +3,7 @@ import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { StoryMeta } from "@/components/story-card";
 import { Title } from "@/components/title";
-import { formatDay, isStatus, numericDay, STATUSES, STORY_COLUMNS, storyDay, type Status, type Story } from "@/lib/news";
+import { formatMoment, isStatus, numericDay, padDates, STATUSES, STORY_COLUMNS, type Status, type Story } from "@/lib/news";
 import { logout } from "./actions";
 import { ReviewDesk } from "./bulk";
 import { ReviewForm } from "./review-form";
@@ -44,16 +44,16 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           {status === "draft" && (
             <label className="pick"><input type="checkbox" name="ids" value={s.id} form="bulk" />Chọn tin này</label>
           )}
-          <StoryMeta story={s} day={formatDay(storyDay(s))} />
-          <h2><Title text={s.title} /></h2>
-          <p className="teaser">{s.summary}</p>
+          <StoryMeta story={s} />
+          <h2><Title text={padDates(s.title)} /></h2>
+          <p className="teaser">{padDates(s.summary)}</p>
           {s.effective_on && <p>Mốc áp dụng: <strong>{numericDay(s.effective_on)}</strong></p>}
           {s.reviews.map((r) => <Verdict key={r.created_at} review={r} />)}
           <details className="full">
             <summary>Đọc đầy đủ và {s.articles.length} nguồn</summary>
-            <p>{s.summary}</p>
+            <p>{padDates(s.summary)}</p>
             <h3>Vì sao quan trọng</h3>
-            <p>{s.why_it_matters}</p>
+            <p>{padDates(s.why_it_matters)}</p>
             <h3>Nguồn để đối chiếu</h3>
             <ul className="sources">
               {s.articles.map((a) => (
@@ -73,7 +73,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
       </div>
       <p className="muted">
         {run.data
-          ? `Lần tìm tin gần nhất: ${new Date(run.data.started_at).toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })}, ${run.data.stories_added} tin mới, ${run.data.duplicates_skipped} tin trùng.`
+          ? `Lần tìm tin gần nhất: ${formatMoment(run.data.started_at)}, ${run.data.stories_added} tin mới, ${run.data.duplicates_skipped} tin trùng.`
           : run.error ? "Không đọc được nhật ký chạy." : "Chưa có lần chạy nào."}
       </p>
       <nav className="tabs" aria-label="Trạng thái">

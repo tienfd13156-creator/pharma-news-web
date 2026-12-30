@@ -100,7 +100,7 @@ select internal.ingest_story('<id lượt chạy>'::uuid, $tin${ ... }$tin$::jso
 | :-- | :-- |
 | `slug` | chữ thường không dấu, nối bằng gạch ngang, kèm ngày, tối đa khoảng 80 ký tự |
 | `title` | tiếng Việt, cụ thể, không giật gân |
-| `summary` | 2-4 câu: ai, việc gì, khi nào, số liệu chính |
+| `summary` | 2-4 câu: ai, việc gì, khi nào, số liệu chính; ngày trong mọi đoạn chữ viết đủ DD/MM/YYYY, như 01/03/2027 |
 | `why_it_matters` | 1-2 câu: người làm RA/QA ở Việt Nam cần làm hoặc theo dõi gì. Tin nước ngoài chưa thấy tác động tới Việt Nam thì nói đúng như vậy, ví dụ "thông cáo không nhắc tới Việt Nam" |
 | `region` | `vietnam` hoặc `world` |
 | `topic` | `regulatory`, `registration`, `gmp_quality`, `approval`, `recall_safety`, `patent_generic`, `tender_pricing`, `supply_chain`, `business`, `research` hoặc `other` |

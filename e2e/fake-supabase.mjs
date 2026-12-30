@@ -24,7 +24,7 @@ const REVIEWS = {
 };
 const seed = () => [
   story("p1", "vietnam", "regulatory", 1, "Tin mẫu nổi bật"),
-  on(story("p2", "vietnam", "supply_chain", 2, "Tin mẫu Việt Nam về nguồn cung"), "2020-01-01"),
+  { ...on(story("p2", "vietnam", "supply_chain", 2, "Tin mẫu Việt Nam về nguồn cung"), "2020-01-01"), summary: `Áp dụng từ 1/3/2020. ${LONG}` },
   on(story("p3", "vietnam", "gmp_quality", 2, "Tin mẫu Việt Nam về chất lượng"), "2099-03-01"),
   story("p4", "world", "approval", 2, "Tin mẫu thế giới về phê duyệt"),
   story("p6", "vietnam", "recall_safety", 2, "Tin mẫu thu hồi một lô thuốc"),
@@ -76,8 +76,8 @@ http.createServer(async (req, res) => {
     return send(rows.map(({ id }) => ({ id })));
   }
 
-  const word = p.get("or")?.match(/ilike\.%(.*?)%/)?.[1].toLowerCase();
-  if (word) rows = rows.filter((s) => `${s.title} ${s.summary}`.toLowerCase().includes(word));
+  const words = [...(p.get("or") ?? "").matchAll(/ilike\.%(.*?)%/g)].map((m) => m[1].toLowerCase());
+  if (words.length) rows = rows.filter((s) => words.some((w) => `${s.title} ${s.summary}`.toLowerCase().includes(w)));
   rows.sort((a, b) => b.news_date.localeCompare(a.news_date) || a.priority - b.priority);
   if (since) rows.sort((a, b) => a.effective_on.localeCompare(b.effective_on));
   const total = rows.length;

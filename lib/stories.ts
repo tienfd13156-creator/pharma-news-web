@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
 import { supabaseKey, supabaseUrl } from "./env";
-import { relatedTo, STORY_COLUMNS, today, TOP_PRIORITY, type Filters, type Story } from "./news";
+import { padDates, relatedTo, searchForms, STORY_COLUMNS, today, TOP_PRIORITY, type Filters, type Story } from "./news";
 
 export const STORIES_TAG = "stories";
 export const PAGE_SIZE = 30;
@@ -23,6 +23,9 @@ function publicClient(cached: boolean) {
     },
   });
 }
+
+/** Mọi tin ra khỏi file này đều viết ngày dạng DD/MM/YYYY. */
+const tidy = (s: Story): Story => ({ ...s, title: padDates(s.title), summary: padDates(s.summary), why_it_matters: padDates(s.why_it_matters) });
 
 const latest = (cached: boolean) => publicClient(cached)
   .from("stories")
@@ -47,7 +50,7 @@ export async function upcomingStories(limit = 100): Promise<Story[]> {
     .limit(limit)
     .overrideTypes<Story[], { merge: false }>();
   if (error) throw new Error(`Không đọc được mốc áp dụng: ${error.message}`);
-  return data;
+  return data.map(tidy);
 }
 
 /**
@@ -63,16 +66,17 @@ export async function homeStories() {
   ]);
   const error = top.error ?? recall.error;
   if (error) throw new Error(`Không đọc được tin trang chủ: ${error.message}`);
-  const lead = top.data![0] ?? page.stories[0];
+  const [topStories, recallStories] = [top.data!.map(tidy), recall.data!.map(tidy)];
+  const lead = topStories[0] ?? page.stories[0];
   const shown = new Set([lead?.id, ...upcoming.map((s) => s.id)]);
   const take = (list: Story[], size = list.length) => {
     const items = list.filter((s) => !shown.has(s.id)).slice(0, size);
     items.forEach((s) => shown.add(s.id));
     return items;
   };
-  const recalls = take(recall.data!, PANEL_SIZE);
+  const recalls = take(recallStories, PANEL_SIZE);
   // Dưới 3 tin thì bảng gần như trống: để chúng ở lưới, vẫn có nhãn "Nổi bật".
-  const rest = top.data!.filter((s) => !shown.has(s.id));
+  const rest = topStories.filter((s) => !shown.has(s.id));
   const tops = rest.length > 2 ? take(rest, PANEL_SIZE) : [];
   return { lead, upcoming, recalls, tops, feed: take(page.stories), hasNext: page.hasNext };
 }
@@ -82,11 +86,11 @@ export async function listStories({ region, topic, q, page }: Filters) {
   let query = latest(!q).range(from, from + PAGE_SIZE); // lấy dư 1 tin để biết còn trang sau
   if (region) query = query.eq("region", region);
   if (topic) query = query.eq("topic", topic);
-  if (q) query = query.or(`title.ilike.%${q}%,summary.ilike.%${q}%`);
+  if (q) query = query.or(searchForms(q).map((w) => `title.ilike.%${w}%,summary.ilike.%${w}%`).join());
 
   const { data, error } = await query.overrideTypes<Story[], { merge: false }>();
   if (error) throw new Error(`Không đọc được danh sách tin: ${error.message}`);
-  return { stories: data.slice(0, PAGE_SIZE), hasNext: data.length > PAGE_SIZE };
+  return { stories: data.slice(0, PAGE_SIZE).map(tidy), hasNext: data.length > PAGE_SIZE };
 }
 
 export const getStory = cache(async (slug: string): Promise<Story | null> => {
@@ -98,7 +102,7 @@ export const getStory = cache(async (slug: string): Promise<Story | null> => {
     .maybeSingle()
     .overrideTypes<Story, { merge: false }>();
   if (error) throw new Error(`Không đọc được tin: ${error.message}`);
-  return data;
+  return data && tidy(data);
 });
 
 /** Chọn trong 100 tin mới nhất. Lỗi ở đây không được làm hỏng trang đọc, nên chỉ bỏ mục này. */
@@ -108,5 +112,5 @@ export async function relatedStories(story: Story): Promise<Story[]> {
     console.error("Không đọc được tin liên quan", error.message);
     return [];
   }
-  return relatedTo(story, data);
+  return relatedTo(story, data.map(tidy));
 }

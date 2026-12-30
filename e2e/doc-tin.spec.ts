@@ -263,3 +263,16 @@ test("chân trang dẫn tới các trang chính sách và RSS", async ({ page, c
   expect(feed.titles).toHaveLength(7);
   expect(feed.titles, "RSS không được lộ tin nháp").not.toContainEqual(expect.stringContaining("nháp"));
 });
+
+test("ngày hiện thống nhất dạng DD/MM/YYYY và tìm được theo cách viết đó", async ({ page }) => {
+  for (const url of ["/", "/hieu-luc", "/tin/tin-p2", "/bao-mat"]) {
+    await page.goto(url);
+    const times = await page.locator("time").allTextContents();
+    expect(times.filter((t) => !/^\d\d\/\d\d\/\d{4}$/.test(t)), url).toEqual([]);
+    await expectNoSideways(page);
+  }
+  await page.goto("/?q=01/03/2020");
+  await expect(page.locator("article")).toHaveCount(1);
+  await page.locator("article a").click();
+  await expect(page.locator(".story .lead")).toContainText("Áp dụng từ 01/03/2020.");
+});

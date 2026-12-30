@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byEffectiveDay, cleanSearch, countdown, filterHref, isDay, parseFilters, relatedTo, storyDay, today } from "../lib/news.ts";
+import { byEffectiveDay, cleanSearch, countdown, filterHref, formatMoment, isDay, padDates, parseFilters, relatedTo, searchForms, storyDay, today } from "../lib/news.ts";
 
 test("bỏ qua bộ lọc không hợp lệ", () => {
   assert.deepEqual(parseFilters({ khu_vuc: "toString", chu_de: "x", trang: "-2" }), {
@@ -45,4 +45,12 @@ test("mốc áp dụng: chỉ nhận ngày có thật và gom theo ngày", () =>
   const s = (id: string, effective_on: string | null) => ({ id, effective_on });
   const list = [s("a", "2027-03-01"), s("b", "2027-03-01"), s("c", null), s("d", "2027-07-01")];
   assert.deepEqual(byEffectiveDay(list).map(([day, l]) => [day, l.map((x) => x.id).join("")]), [["2027-03-01", "ab"], ["2027-07-01", "d"]]);
+});
+
+test("ngày trong nội dung tin luôn là DD/MM/YYYY, số văn bản giữ nguyên", () => {
+  assert.equal(padDates("Từ 1/3/2027, họp 17-18/2/2027, hạn 14/1/2027."), "Từ 01/03/2027, họp 17-18/02/2027, hạn 14/01/2027.");
+  for (const same of ["Thông tư 68/2026/TT-BYT", "Luật 54/2026/QH16", "tháng 7/2026", "ngày 15/12", "số 1/2/2026/AB", "lô 99/3/2027", "25/12/2026"]) assert.equal(padDates(same), same);
+  assert.deepEqual(searchForms("từ 01/03/2027"), ["từ 01/03/2027", "từ 1/3/2027"]);
+  assert.deepEqual(searchForms("thuốc"), ["thuốc"]);
+  assert.equal(formatMoment("2026-03-05T01:02:03Z"), "05/03/2026, 08:02");
 });

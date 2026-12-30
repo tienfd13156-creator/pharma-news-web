@@ -5,7 +5,7 @@ import { Specimen } from "@/components/specimen";
 import { StoryMeta, StoryTiles } from "@/components/story-card";
 import { Title } from "@/components/title";
 import { figureOf } from "@/lib/figures";
-import { countdown, formatDay, numericDay, storyDay, today } from "@/lib/news";
+import { countdown, numericDay, today } from "@/lib/news";
 import { getStory, relatedStories } from "@/lib/stories";
 
 async function load(params: PageProps<"/tin/[slug]">["params"]) {
@@ -33,7 +33,7 @@ export default async function StoryPage({ params }: PageProps<"/tin/[slug]">) {
       <Specimen figure={figureOf(s)} />
       <article>
         <h1><Title text={s.title} /></h1>
-        <StoryMeta story={s} day={formatDay(storyDay(s))} />
+        <StoryMeta story={s} />
         <section className="why">
           <h2>Vì sao quan trọng</h2>
           <p>{s.why_it_matters}</p>

@@ -7,23 +7,22 @@ import { Specimen } from "@/components/specimen";
 import { Title } from "@/components/title";
 import type { DigestCard } from "@/lib/digest";
 import { figureImage, figureOf, otherFigure, type Figure } from "@/lib/figures";
-import { countdown, formatDay, numericDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
+import { countdown, numericDay, REGIONS, sourceNames, storyDay, TOP_PRIORITY, TOPICS, type Story } from "@/lib/news";
 
-export function StoryMeta({ story, day, source, badge }: { story: Story; day?: string; source?: string; badge?: boolean }) {
+export function StoryMeta({ story, source, badge }: { story: Story; source?: string; badge?: boolean }) {
   return (
     <p className="meta">
       {badge && <NewBadge at={postedAt(story)} />}
       {story.priority === TOP_PRIORITY && <strong className="top">Nổi bật</strong>}
       {story.topic === "recall_safety" ? <strong className="warn">{TOPICS[story.topic]}</strong> : <span>{TOPICS[story.topic]}</span>}
       <span>{REGIONS[story.region]}</span>
-      {day && <time dateTime={storyDay(story)}>{day}</time>}
+      <time dateTime={storyDay(story)}>{numericDay(storyDay(story))}</time>
       {source && <span>{source}</span>}
     </p>
   );
 }
 
 const postedAt = (s: Story) => s.published_at ?? s.created_at;
-const shortDay = (s: Story) => formatDay(storyDay(s)).split(", ")[1].slice(0, 5);
 const href = (s: Story) => `/tin/${encodeURIComponent(s.slug)}`;
 
 function sourceLabel(story: Story) {
@@ -41,7 +40,7 @@ export function LeadTile({ story }: { story: Story }) {
       <div className="tile-text">
         <TileTitle story={story} />
         <p className="teaser">{story.summary}</p>
-        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} badge />
+        <StoryMeta story={story} source={sourceLabel(story)} badge />
       </div>
     </article>
   );
@@ -53,7 +52,7 @@ function StoryTile({ story, figure }: { story: Story; figure: Figure }) {
       <div className="art"><Image src={figureImage(figure, story.slug)} alt="" width={480} height={480} unoptimized /></div>
       <div className="tile-text">
         <TileTitle story={story} />
-        <StoryMeta story={story} day={shortDay(story)} source={sourceLabel(story)} badge />
+        <StoryMeta story={story} source={sourceLabel(story)} badge />
       </div>
     </article>
   );
@@ -73,7 +72,7 @@ function digestCard(s: Story): DigestCard {
   const figure = figureOf(s);
   return {
     slug: s.slug, title: s.title, why: s.why_it_matters, topic: TOPICS[s.topic], recall: s.topic === "recall_safety", region: REGIONS[s.region],
-    day: shortDay(s), source: sourceLabel(s), at: Date.parse(postedAt(s)), figure, other: otherFigure(s, figure),
+    day: numericDay(storyDay(s)), source: sourceLabel(s), at: Date.parse(postedAt(s)), figure, other: otherFigure(s, figure),
   };
 }
 
@@ -82,7 +81,7 @@ export const DigestButton = ({ stories }: { stories: Story[] }) => <Digest cards
 
 type Row = { story: Story };
 const NewsRow = ({ story }: Row) => (
-  <span className="meta"><NewBadge at={postedAt(story)} /><span>{REGIONS[story.region]}</span><time dateTime={storyDay(story)}>{shortDay(story)}</time></span>
+  <span className="meta"><NewBadge at={postedAt(story)} /><span>{REGIONS[story.region]}</span><time dateTime={storyDay(story)}>{numericDay(storyDay(story))}</time></span>
 );
 
 export const UpcomingRow = ({ story }: Row) => story.effective_on && (

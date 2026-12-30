@@ -1,4 +1,4 @@
-import { formatDay, numericDay, REGIONS, TOPICS } from "@/lib/news";
+import { formatMoment, numericDay, padDates, REGIONS, TOPICS } from "@/lib/news";
 
 type Change = { field: string; from: string; to: string };
 /** Một lần agent duyệt tin (/duyet-tin) xem tin, lấy từ bảng `reviews`. */
@@ -11,22 +11,18 @@ const LABELS: Record<string, string> = {
 const NAMES: Record<string, string> = { ...REGIONS, ...TOPICS };
 
 const read = (field: string, value: string) =>
-  field === "news_date" ? formatDay(value)
-    : field === "effective_on" ? numericDay(value)
+  ["news_date", "effective_on"].includes(field) ? numericDay(value)
     : ["region", "topic"].includes(field) ? NAMES[value] ?? value
     : value;
 
 /** Agent đã đăng hay giữ lại tin, vì sao, và đã sửa những gì. */
 export function Verdict({ review: { verdict, note, changes, created_at } }: { review: Review }) {
-  const at = new Date(created_at).toLocaleString("vi-VN", {
-    timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric",
-  });
   return (
     <section className="verdict">
       <h3 data-status={verdict === "held" ? "draft" : "published"}>
-        {verdict === "held" ? "Agent giữ lại" : "Agent đã đăng"} <time dateTime={created_at}>{at}</time>
+        {verdict === "held" ? "Agent giữ lại" : "Agent đã đăng"} <time dateTime={created_at}>{formatMoment(created_at)}</time>
       </h3>
-      <p>{note}</p>
+      <p>{padDates(note)}</p>
       {changes.length > 0 && (
         <details>
           <summary>Agent đã sửa {changes.length} chỗ</summary>

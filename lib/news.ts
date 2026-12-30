@@ -97,14 +97,20 @@ export function storyDay(s: Pick<Story, "news_date" | "created_at">): string {
   return s.news_date ?? new Date(s.created_at).toLocaleDateString("en-CA", { timeZone: VN });
 }
 
-export function formatDay(day: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString("vi-VN", {
-    weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC",
-  });
-}
-
 /** 2027-03-01 thành 01/03/2027. */
 export const numericDay = (day: string) => day.split("-").reverse().join("/");
+
+/** Thời điểm theo giờ Việt Nam: 05/03/2026, 08:02. */
+export const formatMoment = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: VN, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+
+const FULL_DATE = /(?<![\d/])(\d{1,2})\/(\d{1,2})\/(20\d\d|19\d\d)(?![\d/])/g;
+
+/** Ngày viết trong nội dung tin: 1/3/2027 thành 01/03/2027. Ngày không có năm và số văn bản như 68/2026/TT-BYT giữ nguyên. */
+export const padDates = (text: string) => text.replace(FULL_DATE, (all, d: string, m: string, y: string) =>
+  +d >= 1 && +d <= 31 && +m >= 1 && +m <= 12 ? `${d.padStart(2, "0")}/${m.padStart(2, "0")}/${y}` : all);
+
+/** Kho tin có cả 1/3/2027 lẫn 01/03/2027, nên tìm ngày thì tìm cả hai cách viết. */
+export const searchForms = (q: string) => [...new Set([q, padDates(q), q.replace(FULL_DATE, (_, d: string, m: string, y: string) => `${+d}/${+m}/${y}`)])];
 
 export const isDay = (v: string) => /^20\d\d-\d\d-\d\d$/.test(v) && new Date(`${v}T00:00:00Z`).toJSON()?.startsWith(v) === true;
 
