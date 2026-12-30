@@ -29,7 +29,7 @@ Hướng dẫn cho agent nằm trong `.claude/skills/duyet-tin/`:
 - `SKILL.md`: các bước và giới hạn.
 - `checklist.md`: 5 điều phải giữ nháp ngay và 8 mục phải đạt để được đăng.
 
-Agent chỉ đổi được tin qua hàm `internal.review_story`; mỗi lần duyệt có một dòng trong bảng `reviews`. Cả hai nằm trong `supabase/migrations/20261230000000_agent_review.sql`, đã thêm vào project `pharma-news` ngày 30/12/2026.
+Agent chỉ đổi được tin qua hàm `internal.review_story`; mỗi lần duyệt có một dòng trong bảng `reviews`. Cả hai nằm trong `supabase/migrations/20261230000000_agent_review.sql`, đã thêm vào project `pharma-news` ngày 30/12/2026; `20261230070000_review_effective_on.sql` cho hàm này sửa thêm mốc áp dụng.
 
 ## Lịch chạy hằng ngày
 

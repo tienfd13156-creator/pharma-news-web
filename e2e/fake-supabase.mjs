@@ -16,6 +16,7 @@ const REVIEWS = {
     verdict: "published", note: "Đã đối chiếu với văn bản gốc.", created_at: "2026-12-22T00:05:00Z",
     changes: [
       { field: "topic", from: "other", to: "regulatory" },
+      { field: "effective_on", from: "", to: "2027-03-01" },
       { field: "summary", from: LONG, to: "" },
       { field: "articles", from: "", to: `https://example.com/${"van-ban-goc-".repeat(12)}` },
     ],
