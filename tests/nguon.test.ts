@@ -10,6 +10,7 @@ test("mọi dòng trong bảng nguồn đều đọc được", () => {
   const sources = parseSources(tables);
   assert.deepEqual(sources.map((s) => s.name), rows.map((row) => row.split("|")[1].trim()));
   assert.equal(new Set(sources.map((s) => s.url)).size, sources.length);
+  assert.equal(parseSources(list).length, sources.length, "bảng khác trong tệp bị đọc thành nguồn quét");
   for (const s of sources) {
     assert.match(s.tier, /^[1-4]$/, s.name);
     assert.ok(!s.words.some((w) => w.startsWith("#")), `${s.name}: bộ từ khóa chưa được định nghĩa`);
@@ -73,6 +74,13 @@ test("liên kết gốc: tệp trước, rồi trang cơ quan quản lý, bỏ m
   assert.deepEqual(originals(html, "https://bao.vn/tin"), [
     "Toàn văn | https://bao.vn/t/a.pdf",
     "Guidance | https://www.fda.gov/g",
+  ]);
+});
+
+test("tệp của Thanh tra Chính phủ: nhận ra dù có mã sau tên, bỏ tham số tải về", () => {
+  const html = `<a href="/documents/7/20261228.PDF/9a8ef72b-59dc-cfbc-19e4-a247ddf55c9d?download=true">5213.pdf</a>`;
+  assert.deepEqual(originals(html, "https://thanhtra.gov.vn/web/guest/ket-luan-thanh-tra"), [
+    "5213.pdf | https://thanhtra.gov.vn/documents/7/20261228.PDF/9a8ef72b-59dc-cfbc-19e4-a247ddf55c9d",
   ]);
 });
 

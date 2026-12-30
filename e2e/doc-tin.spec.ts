@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { expectNoSideways, expectTall, sceneReady } from "./helpers";
 
 test("trang chủ có lưới tin, bảng thu hồi và phân tử 3D", async ({ page }) => {
+  test.slow(); // GitHub vẽ 3D bằng CPU, riêng lúc đổi hình đã mất hơn 10 giây.
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -22,7 +23,7 @@ test("trang chủ có lưới tin, bảng thu hồi và phân tử 3D", async ({
   await sceneReady(page);
   await page.waitForTimeout(1000);
   expect(await canvas!.evaluate((c) => c.isConnected)).toBe(true);
-  await expect(page.locator(".specimen figcaption"), "đổi hình xong thì tên hình hiện lại").toHaveCSS("opacity", "1");
+  await expect(page.locator(".specimen figcaption"), "đổi hình xong thì tên hình hiện lại").toHaveCSS("opacity", "1", { timeout: 30_000 });
   expect(errors).toEqual([]);
 });
 

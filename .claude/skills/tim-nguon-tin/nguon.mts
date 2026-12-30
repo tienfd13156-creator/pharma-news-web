@@ -133,8 +133,8 @@ export function wanted(source: Source, item: Item): boolean {
 function cleanUrl(href: string, base: string): string {
   const url = new URL(decode(href).trim(), base);
   if (url.protocol === "http:") url.protocol = "https:";
-  for (const key of [...url.searchParams.keys()]) {
-    if (/^(utm_|classid$|typegroupid$)/.test(key)) url.searchParams.delete(key);
+  for (const [key, value] of [...url.searchParams]) {
+    if (/^(utm_|classid=|typegroupid=|download=true$)/.test(`${key}=${value}`)) url.searchParams.delete(key);
   }
   return url.href;
 }
@@ -278,7 +278,8 @@ const FEDERAL_API = "https://www.federalregister.gov/api/v1/documents/";
 const FEDERAL_FIELDS = "title type action publication_date effective_on comments_close_on dates abstract docket_ids".split(" ");
 
 const OFFICIAL = /(^|\.)(gov|gov\.\w\w|chinhphu\.vn|europa\.eu|who\.int|ich\.org|picscheme\.org)$/;
-const FILE = /\.(pdf|docx?)$|\/media\/\d+\/download/i;
+// Cổng của Thanh tra Chính phủ ghi thêm mã sau tên tệp: /documents/…/4793.pdf/313ef179-4bae-159d-7b36-5590f625bdc2
+const FILE = /\.(pdf|docx?)(\/[\da-f-]{36})?$|\/media\/\d+\/download/i;
 
 /** Tệp đính kèm và liên kết sang trang của cơ quan quản lý: nơi tìm văn bản gốc mà bài nhắc tới. */
 export function originals(html: string, base: string): string[] {

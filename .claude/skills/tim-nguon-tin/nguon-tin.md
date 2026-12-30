@@ -41,7 +41,7 @@ Cột "Từ khóa" quyết định mục nào được in; để trống là in 
 | FDA, tin mới về thuốc | 1 | https://www.fda.gov/drugs/news-events-human-drugs/whats-new-related-drugs | | "Draft" là dự thảo; "Final" là khuyến nghị của FDA, không bắt buộc. |
 | FDA, thư cảnh báo | 1 | https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters?search_api_fulltext=Drug+Evaluation | cgmp, active pharmaceutical, data integrity, -tobacco, -medical device | Ngày thứ nhất là ngày đăng, ngày thứ hai là ngày ký thư. "Close-out" là đóng hồ sơ cũ, không phải cảnh báo mới. |
 | FDA, thu hồi thuốc | 1 | https://www.fda.gov/drugs/drug-safety-and-availability/drug-recalls | -veterinary | Thông báo do công ty phát hành, FDA đăng lại. |
-| Công báo Liên bang Mỹ, FDA và HHS | 1 | https://www.federalregister.gov/api/v1/documents.json?per_page=200&order=newest&conditions%5Bagencies%5D%5B%5D=food-and-drug-administration&conditions%5Bagencies%5D%5B%5D=health-and-human-services-department&conditions%5Bpublication_date%5D%5Bgte%5D={MOC}&fields%5B%5D=title&fields%5B%5D=type&fields%5B%5D=publication_date&fields%5B%5D=abstract&fields%5B%5D=html_url | drug, biolog, pharmac, compounding, biosimilar, -information collection, -tobacco, -medical device, -animal, -notice of meeting, -closed meeting, -medicare | Chỉ đọc được phần tóm tắt. Văn bản công bố guidance: lấy trang guidance ở www.fda.gov làm nguồn chính. |
+| Công báo Liên bang Mỹ, FDA và HHS | 1 | https://www.federalregister.gov/api/v1/documents.json?per_page=200&order=newest&conditions%5Bagencies%5D%5B%5D=food-and-drug-administration&conditions%5Bagencies%5D%5B%5D=health-and-human-services-department&conditions%5Bpublication_date%5D%5Bgte%5D={MOC}&fields%5B%5D=title&fields%5B%5D=type&fields%5B%5D=publication_date&fields%5B%5D=abstract&fields%5B%5D=html_url | drug, biolog, pharmac, compounding, biosimilar, -information collection, -tobacco, -medical device, -animal, -notice of meeting, -closed meeting, -medicare | Chỉ đọc được phần tóm tắt; hạn góp ý, ngày họp ở mục `dates` của https://www.federalregister.gov/api/v1/documents/<số văn bản>.json. Văn bản công bố guidance: lấy trang guidance ở www.fda.gov làm nguồn chính. |
 | EMA, hướng dẫn khoa học | 1 | https://www.ema.europa.eu/en/scientific-guidelines.xml | -veterinary | |
 | EMA, thanh tra và GMP | 1 | https://www.ema.europa.eu/en/inspections.xml | -veterinary | Nhiều mục là trang hỏi đáp được sửa trên cùng một địa chỉ: chỉ lấy khi xác định được phần mới thêm. |
 | EMA, lấy ý kiến | 1 | https://www.ema.europa.eu/en/public-consultations.xml | -veterinary | |
@@ -52,7 +52,7 @@ Cột "Từ khóa" quyết định mục nào được in; để trống là in 
 | WHO Prequalification | 1 | https://extranet.who.int/prequal/news | -vector control, -in vitro diagnostic | |
 | PIC/S | 1 | https://picscheme.org/en/news | | Tin không có địa chỉ riêng: dùng địa chỉ của tài liệu nêu trong tin. |
 | HSA Singapore | 1 | https://www.hsa.gov.sg/announcements | -etomidate, -vaporiser, -blood, -speech, -medical device | |
-| MHRA, cảnh báo thuốc | 1 | https://www.gov.uk/drug-device-alerts.atom | -field safety, -device | Ưu tiên mức 1 và 2. |
+| MHRA, cảnh báo thuốc | 1 | https://www.gov.uk/drug-device-alerts.atom | -field safety, -device | Ưu tiên mức 1 và 2. Thông báo trước đó về cùng một thuốc: https://www.gov.uk/api/search.json?filter_format=medical_safety_alert&fields=title,link,public_timestamp&q=<tên thuốc> |
 | MHRA, cập nhật an toàn thuốc | 1 | https://www.gov.uk/drug-safety-update.atom | | |
 | MHRA, tin tức | 1 | https://www.gov.uk/search/news-and-communications.atom?organisations[]=medicines-and-healthcare-products-regulatory-agency | -medical device | |
 | MHRA, blog thanh tra | 1 | https://mhrainspectorate.blog.gov.uk/feed/ | | Kinh nghiệm và kỳ vọng của thanh tra, không phải quy định mới. |
@@ -77,9 +77,26 @@ Chạy đủ các câu dưới đây bằng công cụ tìm kiếm web, thay `<t
 | Chất lượng, nguyên liệu | `API GMP import alert drug shortage India China <tháng>` | www.pharmabiz.com, www.raps.org |
 | Toàn văn một văn bản | `"<số văn bản>" <tên thuốc hoặc trích yếu>`, chạy khi có số văn bản mà chưa có bản gốc; so lại số trong kết quả, vì công cụ hay trả về văn bản khác | canhgiacduoc.org.vn, luatvietnam.vn |
 
-Môi trường chạy chỉ mở được các tên miền trong tệp này: mọi trang ở bảng nguồn, datafiles.chinhphu.vn (tệp gốc của Chính phủ), baochinhphu.vn, baodautu.vn, cafef.vn, www.raps.org, www.pharmabiz.com, medcitynews.com, www.drugtopics.com, www.genengnews.com. Kết quả ở trang khác chỉ giúp dò ra sự kiện: tìm bài về sự kiện đó trên một trang mở được.
+## Tìm bản gốc
 
-## Trang không mở được
+Tìm theo thứ tự: liên kết trong bài, trang của cơ quan ban hành, rồi số văn bản (dòng "Toàn văn một văn bản" ở bảng trên). Trang của cơ quan ban hành là trang của họ ở bảng nguồn, hoặc một trong hai trang sau:
+
+| Bản gốc | Nơi tìm | Cách đọc |
+| :-- | :-- | :-- |
+| Kết luận của Thanh tra Chính phủ | https://thanhtra.gov.vn/web/guest/ket-luan-thanh-tra?p_p_id=portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku&p_p_lifecycle=0&_portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku_delta=20 | 20 thông báo mới nhất, mỗi thông báo có số, tên, ngày đăng và tên tệp; địa chỉ các tệp in ở cuối. Tệp là bản quét, phần chữ sai dấu và sai số: tải về rồi xem từng trang bằng công cụ Read. |
+| Thư phê duyệt, nhãn thuốc của FDA | https://api.fda.gov/drug/drugsfda.json?limit=5&search=products.brand_name:"<tên thuốc>" | Dấu cách trong tên viết thành `+`. Trong `application_docs`, `Letter` là thư, `Label` là nhãn; thuốc vừa duyệt vài ngày sau mới có. |
+
+## Mở một trang
+
+```bash
+node .claude/skills/tim-nguon-tin/nguon.mts doc '<địa chỉ>'
+```
+
+Lệnh in phần chữ của trang web, PDF hoặc tệp Word, rồi các liên kết tới tệp đính kèm và trang của cơ quan quản lý: đi theo chúng để tới bản gốc. Văn bản dài thì ghi ra tệp tạm rồi đọc phần cần. Các trang cùng một tên miền thì mở lần lượt; www.fda.gov xin 30 giây giữa hai lần mở, nên xen kẽ với nguồn khác.
+
+Môi trường chạy chỉ mở được các tên miền trong tệp này: mọi trang ở các bảng trên, www.accessdata.fda.gov (thư và nhãn thuốc của FDA), datafiles.chinhphu.vn (tệp gốc của Chính phủ), baochinhphu.vn, baodautu.vn, cafef.vn, www.raps.org, www.pharmabiz.com, medcitynews.com, www.drugtopics.com, www.genengnews.com. Kết quả ở trang khác chỉ giúp dò ra sự kiện: tìm bài về sự kiện đó trên một trang mở được.
+
+Các trang không mở được:
 
 - `dav.gov.vn`, `moh.gov.vn` ngắt kết nối từ môi trường chạy. Thay bằng LuatVietnam, Trung tâm DI&ADR Quốc gia và báo, theo mục 7 của [checklist.md](checklist.md).
 - `www.edqm.eu`, `thuvienphapluat.vn` chặn đọc tự động. Tin về Dược điển châu Âu lấy qua ECA; văn bản Việt Nam lấy qua LuatVietnam.

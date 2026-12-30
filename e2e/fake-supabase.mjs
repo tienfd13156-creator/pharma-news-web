@@ -6,9 +6,21 @@ const story = (id, region, topic, priority, title, status = "published", day = "
   id, slug: `tin-${id}`, title, summary: `${title}. ${LONG}`, why_it_matters: LONG, region, topic, priority, status,
   organizations: ["Tổ chức mẫu"], news_date: day, effective_on: null, published_at: null, created_at: `${day}T01:00:00Z`,
   articles: [{ id: `a-${id}`, title: "Bài nguồn mẫu", url: `https://example.com/${id}`, published_on: day, sources: { name: "Báo mẫu", domain: "example.com" } }],
+  reviews: REVIEWS[id] ?? [],
 });
 // Mốc rất xa để phép thử không hỏng theo thời gian.
 const on = (s, effective_on) => ({ ...s, effective_on });
+const REVIEWS = {
+  d2: [{ verdict: "held", note: "Tin nêu tên một công ty nhưng mới có báo dẫn lại, chưa mở được kết luận gốc.", changes: [], created_at: "2026-12-22T00:05:00Z" }],
+  p1: [{
+    verdict: "published", note: "Đã đối chiếu với văn bản gốc.", created_at: "2026-12-22T00:05:00Z",
+    changes: [
+      { field: "topic", from: "other", to: "regulatory" },
+      { field: "summary", from: LONG, to: "" },
+      { field: "articles", from: "", to: `https://example.com/${"van-ban-goc-".repeat(12)}` },
+    ],
+  }],
+};
 const seed = () => [
   story("p1", "vietnam", "regulatory", 1, "Tin mẫu nổi bật"),
   on(story("p2", "vietnam", "supply_chain", 2, "Tin mẫu Việt Nam về nguồn cung"), "2020-01-01"),

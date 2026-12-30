@@ -47,6 +47,21 @@ test.describe("người duyệt", () => {
     await expectNoSideways(page);
   });
 
+  test("thấy lý do agent giữ lại và chỗ agent đã sửa", async ({ page }) => {
+    await expect(page.getByText("Agent giữ lại")).toHaveCount(1);
+    await expect(page.locator("article", { hasText: "Tin nháp số 2" }).getByText("chưa mở được kết luận gốc")).toBeVisible();
+    await page.getByRole("link", { name: "Đã đăng" }).click();
+    const posted = page.locator("article", { hasText: "Agent đã đăng" });
+    await expect(posted.getByRole("heading", { level: 2 })).toHaveText("Tin mẫu nổi bật");
+    await posted.getByText("Agent đã sửa 3 chỗ").click();
+    await expect(posted.getByText("Trước: Khác")).toBeVisible();
+    await expect(posted.getByText("Sau: Pháp lý")).toBeVisible();
+    await expect(posted.getByText("Bỏ: Đây là đoạn tóm tắt dài")).toBeVisible();
+    await expect(posted.getByText("Thêm: https://example.com/van-ban-goc")).toBeVisible();
+    await expectNoSideways(page);
+    await expectTall(page);
+  });
+
   test("lưu lỗi thì giữ phần đang sửa, lưu lại được", async ({ page }) => {
     const card = page.locator("article").first();
     await card.locator(".edit summary").click();
