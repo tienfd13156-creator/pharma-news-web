@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { content, findDate, originals, parseItems, parseSources, wanted, wordText } from "../.claude/skills/tim-nguon-tin/nguon.mts";
+import { addresses, content, federalText, findDate, isEmptyYear, originals, parseItems, parseSources, wanted, wordText } from "../.claude/skills/tim-nguon-tin/nguon.mts";
 
 test("mọi dòng trong bảng nguồn đều đọc được", () => {
   const list = readFileSync(new URL("../.claude/skills/tim-nguon-tin/nguon-tin.md", import.meta.url), "utf8");
@@ -94,4 +94,26 @@ test("phần chính của trang: bỏ menu, lấy cả trang khi <main> quá ng�
   const long = "Nội dung thông tư. ".repeat(40);
   assert.ok(!content(`<body><div>Menu</div><h1>Thông tư</h1><p>${long}</p></body>`, "").includes("Menu"));
   assert.match(content(`<body><main><h1>A</h1></main><p>${long}</p></body>`, ""), /Nội dung thông tư/);
+});
+
+test("PIC/S: đầu năm vẫn đọc tin năm cũ, năm chưa có tin không bị coi là lỗi", () => {
+  const source = { name: "PIC/S", tier: "1", url: "https://picscheme.org/en/news?dateselect={NAM}", words: [], note: "" };
+  const urls = (from: string, today: string) => addresses(source, from, today).map((s) => s.url.split("=")[1]);
+  assert.deepEqual(urls("2026-12-30", "2027-01-01"), ["2026", "2027"]);
+  assert.deepEqual(urls("2027-01-02", "2027-01-04"), ["2027"]);
+  const url = "https://picscheme.org/en/news?dateselect=2027";
+  const years = (...list: number[]) =>
+    `<select name="dateselect" class="select_list">${list.map((y) => `<option value="${y}"> ${y}</option>`).join("")}</select>`;
+  assert.equal(isEmptyYear(years(2026, 2025), url), true);
+  assert.equal(isEmptyYear(years(2027, 2026), url), false, "có tin năm 2027 mà không tách được thì phải được báo");
+  assert.equal(isEmptyYear("<main>trang mới</main>", url), false, "trang đổi cấu trúc phải được báo");
+  const item = '<div class="pagecontenu "><span class="date_listing"> December 2026</span>\n<h2 >Concept Paper</h2><p>Geneva, 14 December 2026:</p></div>';
+  assert.equal(parseItems(`<div class="page_listing">${item}</div>`, url)[0].date, "2026-12-14");
+});
+
+test("Công báo Liên bang Mỹ: suy ra địa chỉ toàn văn ở govinfo.gov", () => {
+  assert.deepEqual(federalText("https://www.federalregister.gov/documents/2026/12/21/2026-25972/responsibilities-of-sponsors"), {
+    id: "2026-25972", url: "https://www.govinfo.gov/content/pkg/FR-2026-12-21/html/2026-25972.htm",
+  });
+  assert.equal(federalText("https://www.federalregister.gov/api/v1/documents.json"), null);
 });

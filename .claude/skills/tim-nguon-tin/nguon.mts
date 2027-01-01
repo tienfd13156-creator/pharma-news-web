@@ -19,9 +19,10 @@ const MAX_LINKS = 25;
 
 // Cách tách mục của từng trang HTML, tìm theo phần đầu địa chỉ; trang khác được tách theo <article>, <tr>, <li>.
 // `each`: một khối chung ngày có nhiều mục. `end`: phần chữ thừa ở cuối mục.
+// `years`: ô chọn năm của trang {NAM}. Ô này chưa có năm đang xem là năm đó chưa có tin, không phải trang hỏng.
 // `lag`: trang ghi ngày ký và đăng sau đó vài ngày, nên lùi mốc thêm chừng ấy ngày.
 type Page = {
-  split: RegExp; each?: RegExp; end?: RegExp; date?: RegExp; note?: RegExp; us?: boolean; undated?: boolean; lag?: number;
+  split: RegExp; each?: RegExp; end?: RegExp; date?: RegExp; note?: RegExp; us?: boolean; undated?: boolean; years?: RegExp; lag?: number;
 };
 const PAGES: Record<string, Page> = {
   "vanban.chinhphu.vn": { split: /(?=<tr\b)/i, end: /( [\d/]+)? Tài liệu đính kèm.*/, lag: 14 },
@@ -39,7 +40,7 @@ const PAGES: Record<string, Page> = {
   "extranet.who.int": {
     split: /(?=<article\b[^>]*about="\/prequal\/news\/)/i, date: /(\d{1,2} \w+,? \d{4}) - \d\d:\d\d/,
   },
-  "picscheme.org": { split: /(?=<h2\b)/i },
+  "picscheme.org": { split: /(?=<h2\b)/i, years: /<select name="dateselect"[\s\S]*?<\/select>/i },
   "www.hsa.gov.sg": { split: /(?=<a\b[^>]*href="\/announcements\/[^"]+")/i },
 };
 const OTHER_PAGE: Page = { split: /(?=<(?:article|tr|li)\b)/i };
@@ -198,7 +199,7 @@ export function parseItems(body: string, base: string): Item[] {
 async function download(url: string): Promise<{ type: string; body: Buffer }> {
   if (!/^https?:\/\//.test(url)) throw new Error("địa chỉ phải bắt đầu bằng http");
   const args = [
-    "-gsSL", "--compressed", "--max-time", "45", "--retry", "1", "--retry-delay", "3", "--retry-all-errors",
+    "-gsSL", "--compressed", "--max-time", "45", "--retry", "1", "--retry-delay", String(CRAWL_DELAY[new URL(url).hostname] ?? 3), "--retry-all-errors",
     "-A", USER_AGENT, "-w", "%{stderr}\n%{http_code} %{content_type}", "--url", url,
   ];
   try {
@@ -213,7 +214,7 @@ async function download(url: string): Promise<{ type: string; body: Buffer }> {
 }
 
 // Số giây robots.txt của trang yêu cầu chờ giữa hai lần mở.
-const CRAWL_DELAY: Record<string, number> = { "www.fda.gov": 30 };
+const CRAWL_DELAY: Record<string, number> = { "www.fda.gov": 30, "picscheme.org": 10 };
 const queues = new Map<string, Promise<unknown>>();
 
 /** Các địa chỉ cùng trang có CRAWL_DELAY được mở lần lượt; còn lại mở song song. */
@@ -229,29 +230,49 @@ function inTurn<T>(url: string, job: () => Promise<T>): Promise<T> {
 
 const daysBefore = (day: string, n: number) => new Date(Date.parse(day) - n * 86_400_000).toISOString().slice(0, 10);
 
+/** Năm đang xem chưa có trong ô chọn năm của trang. */
+export function isEmptyYear(body: string, url: string): boolean {
+  const years = pageOf(url).years && body.match(pageOf(url).years!)?.[0];
+  const year = url.match(/\b20\d\d$/)?.[0];
+  return !!years && !!year && !years.includes(`value="${year}"`);
+}
+
+/** {MOC}: ngày bắt đầu quét. {NAM}: trang chỉ hiện tin của một năm, nên mở mỗi năm từ mốc tới nay một lần. */
+export function addresses(source: Source, from: string, today: string): Source[] {
+  const url = source.url.replace("{MOC}", from);
+  if (!url.includes("{NAM}")) return [{ ...source, url }];
+  const first = Number(from.slice(0, 4)), last = Number(today.slice(0, 4));
+  return Array.from({ length: Math.max(last - first, 0) + 1 }, (_, i) => String(first + i))
+    .map((year) => ({ ...source, name: `${source.name} ${year}`, url: url.replace("{NAM}", year) }));
+}
+
 async function scan(from: string): Promise<void> {
-  const sources = parseSources(await readFile(new URL("nguon-tin.md", import.meta.url), "utf8"));
+  const today = new Date(Date.now() + 7 * 3_600_000).toISOString().slice(0, 10);
+  const listed = parseSources(await readFile(new URL("nguon-tin.md", import.meta.url), "utf8"));
+  // Nguồn tự lọc theo ngày hoặc theo năm: danh sách ngắn không có nghĩa là thiếu tin.
+  const sources = listed.flatMap((source) =>
+    addresses(source, from, today).map((one) => ({ ...one, dated: source.url.includes("{MOC}"), whole: /\{(MOC|NAM)\}/.test(source.url) })));
   const results = await Promise.all(sources.map(async (source) => {
-    const url = source.url.replace("{MOC}", from);
+    const { url } = source;
     try {
-      return { source, url, items: parseItems(String((await inTurn(url, () => download(url))).body), url), error: "" };
+      const body = String((await inTurn(url, () => download(url))).body);
+      const items = parseItems(body, url);
+      return { source, url, items, empty: source.dated || isEmptyYear(body, url), error: "" };
     } catch (error) {
-      return { source, url, items: [], error: (error as Error).message };
+      return { source, url, items: [], empty: false, error: (error as Error).message };
     }
   }));
 
   const found: string[] = [], quiet: string[] = [], failed: string[] = [], unreadable: string[] = [];
   const seen = new Set<string>();
-  for (const { source, url, items, error } of results) {
-    // Nguồn có {MOC} tự lọc theo ngày, nên danh sách rỗng là không có tin mới.
-    const asked = source.url.includes("{MOC}");
+  for (const { source, url, items, empty, error } of results) {
     if (error) { failed.push(`- ${source.name}: ${new URL(url).hostname}, ${error}`); continue; }
-    if (!items.length && !asked) { unreadable.push(`- ${source.name}: ${url}`); continue; }
+    if (!items.length && !empty) { unreadable.push(`- ${source.name}: ${url}`); continue; }
     const dates = items.flatMap((item) => item.date ?? []).sort();
     const start = daysBefore(from, pageOf(url).lag ?? 0);
     const recent = items.filter((item) => !item.date || item.date >= start);
     const kept = recent.filter((item) => wanted(source, item));
-    const short = dates.length && dates[0] > start && !asked ? `, trang chỉ lùi tới ${dates[0]}` : "";
+    const short = dates.length && dates[0] > start && !source.whole ? `, trang chỉ lùi tới ${dates[0]}` : "";
     const cut = recent.length > kept.length ? `, từ khóa loại ${recent.length - kept.length}` : "";
     if (!kept.length) { quiet.push(`- ${source.name}: mục gần nhất ${dates.at(-1) ?? "không rõ ngày"}${cut}${short}`); continue; }
     const fresh = kept.filter((item) => item.url === url || !seen.has(item.url));
@@ -273,7 +294,8 @@ async function scan(from: string): Promise<void> {
   ].join("\n\n"));
 }
 
-// Trang Công báo Liên bang Mỹ chặn đọc tự động; API của họ cho đọc phần tóm tắt.
+// Trang Công báo Liên bang Mỹ chặn đọc tự động. API của họ cho đọc ngày, hạn góp ý và phần tóm tắt;
+// toàn văn lấy ở govinfo.gov, nơi Nhà xuất bản Chính phủ Mỹ đăng bản chính thức.
 const FEDERAL_API = "https://www.federalregister.gov/api/v1/documents/";
 const FEDERAL_FIELDS = "title type action publication_date effective_on comments_close_on dates abstract docket_ids".split(" ");
 
@@ -313,12 +335,23 @@ export const wordText = (xml: string) =>
       .replace(/<[^>]+>/g, ""),
   );
 
+/** Địa chỉ toàn văn ở govinfo.gov của một bài trên federalregister.gov. */
+export function federalText(address: string): { id: string; url: string } | null {
+  const m = address.match(/federalregister\.gov\/documents\/(\d{4})\/(\d\d)\/(\d\d)\/([\w-]+)/);
+  return m && { id: m[4], url: `https://www.govinfo.gov/content/pkg/FR-${m[1]}-${m[2]}-${m[3]}/html/${m[4]}.htm` };
+}
+
 async function read(address: string): Promise<void> {
-  const federal = address.match(/federalregister\.gov\/documents\/\d{4}\/\d\d\/\d\d\/([\w-]+)/)?.[1];
+  const federal = federalText(address);
   if (federal) {
     const query = FEDERAL_FIELDS.map((field) => `fields%5B%5D=${field}`).join("&");
-    const data = JSON.parse(String((await download(`${FEDERAL_API}${federal}.json?${query}`)).body)) as Record<string, unknown>;
+    const data = JSON.parse(String((await download(`${FEDERAL_API}${federal.id}.json?${query}`)).body)) as Record<string, unknown>;
     console.log(FEDERAL_FIELDS.map((field) => `${field}: ${data[field] ?? "không ghi"}`).join("\n"));
+    try {
+      console.log(`---\nToàn văn, ${federal.url}\n${toText(String((await download(federal.url)).body))}`);
+    } catch (error) {
+      console.log(`---\nCHƯA ĐỌC ĐƯỢC TOÀN VĂN, phần trên chỉ là tóm tắt: ${federal.url}, ${(error as Error).message}`);
+    }
     return;
   }
   const { type, body } = await download(address);

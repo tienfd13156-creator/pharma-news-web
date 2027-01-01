@@ -17,7 +17,11 @@ Gặp một trong năm điều này thì giữ nháp, khỏi xét tiếp:
 Tin đạt khi qua đủ 8 mục.
 
 1. **Nguồn.** Bài nào còn trong tin cũng đã đạt; bài đã bị gỡ hoặc đính chính thì bỏ. Bản gốc mở được thì có trong tin.
-2. **Dữ kiện.** Mỗi dữ kiện trong tiêu đề, tóm tắt và "Vì sao quan trọng" có một đoạn nguồn nói đúng như vậy. Nhận định của người viết đọc lên biết ngay là suy luận, và không trái nguồn.
+2. **Dữ kiện.** Mỗi dữ kiện trong tiêu đề, tóm tắt và "Vì sao quan trọng" có một đoạn nguồn nói đúng như vậy. Nhận định của người viết đọc lên biết ngay là suy luận, và không trái nguồn. Soát riêng bốn chỗ hay lệch:
+   - **Chủ thể**: ai phải làm, ai được nộp, ai cấp, đúng như nguồn nêu.
+   - **Cách chia**: nguồn chia theo loại thuốc, loại cơ sở hay thời điểm thì tin chia theo đúng cái đó.
+   - **Mức độ**: "siết", "cấm", "chống chỉ định", "riêng", "duy nhất", "đầu tiên" chỉ dùng khi nguồn nói đúng mức ấy. Khuyến cáo thì viết là khuyến cáo.
+   - **Dự thảo**: mỗi câu về nội dung dự thảo có "đề xuất", "dự kiến" hoặc "dự thảo", kể cả câu thứ hai trở đi.
 3. **Nguồn ghi khác nhau.** Chỗ khác nhau được chốt theo bản gốc, hoặc bỏ khỏi tin.
 4. **Trạng thái.** Tiêu đề và tóm tắt dùng đúng [từ chỉ trạng thái](#từ-chỉ-trạng-thái).
 5. **Thu hồi, vi phạm.** Tên thuốc, hàm lượng, số đăng ký, số lô, hạn dùng, cơ sở sản xuất, mức thu hồi khớp từng ký tự với bản gốc, trừ khoảng trắng thừa khi trích từ PDF.

@@ -50,7 +50,7 @@ Cột "Từ khóa" quyết định mục nào được in; để trống là in 
 | ICH | 1 | https://ich.org/feed/ | | Bước 2 là dự thảo lấy ý kiến; bước 4 là bản được thông qua, có hiệu lực khi từng nước áp dụng. |
 | WHO, cảnh báo sản phẩm y tế | 1 | https://www.who.int/teams/regulation-prequalification/incidents-and-SF/full-list-of-who-medical-product-alerts | | |
 | WHO Prequalification | 1 | https://extranet.who.int/prequal/news | -vector control, -in vitro diagnostic | |
-| PIC/S | 1 | https://picscheme.org/en/news | | Tin không có địa chỉ riêng: dùng địa chỉ của tài liệu nêu trong tin. |
+| PIC/S | 1 | https://picscheme.org/en/news?dateselect={NAM} | | Tin không có địa chỉ riêng: dùng địa chỉ của tài liệu nêu trong tin. |
 | HSA Singapore | 1 | https://www.hsa.gov.sg/announcements | -etomidate, -vaporiser, -blood, -speech, -medical device | |
 | MHRA, cảnh báo thuốc | 1 | https://www.gov.uk/drug-device-alerts.atom | -field safety, -device | Ưu tiên mức 1 và 2. Thông báo trước đó về cùng một thuốc: https://www.gov.uk/api/search.json?filter_format=medical_safety_alert&fields=title,link,public_timestamp&q=<tên thuốc> |
 | MHRA, cập nhật an toàn thuốc | 1 | https://www.gov.uk/drug-safety-update.atom | | |
@@ -84,17 +84,20 @@ Tìm theo thứ tự: liên kết trong bài, trang của cơ quan ban hành, r�
 | Bản gốc | Nơi tìm | Cách đọc |
 | :-- | :-- | :-- |
 | Kết luận của Thanh tra Chính phủ | https://thanhtra.gov.vn/web/guest/ket-luan-thanh-tra?p_p_id=portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku&p_p_lifecycle=0&_portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku_delta=20 | 20 thông báo mới nhất, mỗi thông báo có số, tên, ngày đăng và tên tệp; địa chỉ các tệp in ở cuối. Tệp là bản quét, phần chữ sai dấu và sai số: tải về rồi xem từng trang bằng công cụ Read. |
+| Dự thảo, hướng dẫn, quy định của FDA | https://www.federalregister.gov/api/v1/documents.json?per_page=5&order=newest&conditions%5Bagencies%5D%5B%5D=food-and-drug-administration&conditions%5Bterm%5D=<từ trong tên> | `html_url` là địa chỉ của thông báo: thêm vào tin, vì ngày đăng và hạn góp ý ở đó. Lệnh `doc` in phần tóm tắt rồi toàn văn. |
 | Thư phê duyệt, nhãn thuốc của FDA | https://api.fda.gov/drug/drugsfda.json?limit=5&search=products.brand_name:"<tên thuốc>" | Dấu cách trong tên viết thành `+`. Trong `application_docs`, `Letter` là thư, `Label` là nhãn; thuốc vừa duyệt vài ngày sau mới có. |
 
 ## Mở một trang
+
+Mở mọi địa chỉ, kể cả tệp PDF, bằng lệnh này; nhiều trang, như FDA, từ chối `curl` gọi trực tiếp:
 
 ```bash
 node .claude/skills/tim-nguon-tin/nguon.mts doc '<địa chỉ>'
 ```
 
-Lệnh in phần chữ của trang web, PDF hoặc tệp Word, rồi các liên kết tới tệp đính kèm và trang của cơ quan quản lý: đi theo chúng để tới bản gốc. Văn bản dài thì ghi ra tệp tạm rồi đọc phần cần. Các trang cùng một tên miền thì mở lần lượt; www.fda.gov xin 30 giây giữa hai lần mở, nên xen kẽ với nguồn khác.
+Lệnh in phần chữ của trang web, PDF hoặc tệp Word, rồi các liên kết tới tệp đính kèm và trang của cơ quan quản lý: đi theo chúng để tới bản gốc. Văn bản dài thì ghi ra tệp tạm rồi đọc phần cần. Các trang cùng một tên miền thì mở lần lượt; www.fda.gov xin 30 giây giữa hai lần mở, nên xen kẽ với nguồn khác. Trang chỉ được ghi là không mở được khi lệnh `doc` đã báo lỗi hai lần.
 
-Môi trường chạy chỉ mở được các tên miền trong tệp này: mọi trang ở các bảng trên, www.accessdata.fda.gov (thư và nhãn thuốc của FDA), datafiles.chinhphu.vn (tệp gốc của Chính phủ), baochinhphu.vn, baodautu.vn, cafef.vn, www.raps.org, www.pharmabiz.com, medcitynews.com, www.drugtopics.com, www.genengnews.com. Kết quả ở trang khác chỉ giúp dò ra sự kiện: tìm bài về sự kiện đó trên một trang mở được.
+Môi trường chạy chỉ mở được các tên miền trong tệp này: mọi trang ở các bảng trên, www.accessdata.fda.gov (thư và nhãn thuốc của FDA), www.govinfo.gov (toàn văn Công báo Liên bang Mỹ), datafiles.chinhphu.vn (tệp gốc của Chính phủ), baochinhphu.vn, baodautu.vn, cafef.vn, www.raps.org, www.pharmabiz.com, medcitynews.com, www.drugtopics.com, www.genengnews.com. Kết quả ở trang khác chỉ giúp dò ra sự kiện: tìm bài về sự kiện đó trên một trang mở được.
 
 Các trang không mở được:
 

@@ -36,12 +36,18 @@ from public.stories s left join public.articles a on a.story_id = s.id
 where s.created_at > now() - interval '30 days'
 group by s.id order by s.created_at desc;
 
+-- Chỗ agent duyệt đã sửa, và tin còn bị giữ lại, trong 7 ngày
+select s.title, s.status, r.verdict, r.note, r.changes
+from public.reviews r join public.stories s on s.id = r.story_id
+where r.created_at > now() - interval '7 days' and (r.changes <> '[]' or (r.verdict = 'held' and s.status = 'draft'))
+order by r.created_at desc;
+
 insert into public.runs (note) values ('tim-nguon-tin: đang chạy') returning id;
 ```
 
 Người dùng nêu ngày bắt đầu, hoặc vừa thêm nguồn và muốn quét lại, thì lấy ngày họ nêu làm mốc.
 
-Xong khi có mốc, danh sách tin đã có và id của lượt chạy.
+Xong khi có mốc, danh sách tin đã có, các chỗ agent duyệt đã sửa hoặc giữ lại, và id của lượt chạy.
 
 ## Bước 2. Quét
 
@@ -52,6 +58,8 @@ node .claude/skills/tim-nguon-tin/nguon.mts quet <mốc> > <tệp tạm>
 Lệnh đọc mọi nguồn cố định, mất khoảng 1 phút vì FDA yêu cầu chờ giữa hai lần mở. Trong lúc chờ, chạy các câu ở mục "Tìm trên web" của [nguon-tin.md](nguon-tin.md).
 
 Nguồn cấp 1 ghi "trang chỉ lùi tới <ngày>" là chưa phủ hết từ mốc: thêm một câu tìm web cho phần còn thiếu, mỗi cơ quan một câu.
+
+Tin `held` còn là `draft` vì thiếu bản gốc: chạy câu "Toàn văn một văn bản" cho từng văn bản mà `note` nêu. Tìm được thì thêm vào tin đó ở bước 5.
 
 Xong khi đã đọc tệp tới dòng cuối, mọi câu tìm đã chạy, và nguồn nào báo không mở được hoặc không tách được mục đã được thử lại một lần bằng lệnh `doc`.
 
@@ -92,6 +100,12 @@ Xong khi mỗi bài của mỗi sự kiện được chọn có một dòng kế
 
 Trước khi ghi, đọc [cách viết chữ trong tin](../../../CLAUDE.md#cách-viết-chữ-trong-tin) và sửa mọi ngày, đơn vị, số trong ba trường chữ theo đó.
 
+Viết xong một tin thì đối chiếu trước khi ghi, vì phần lớn lỗi agent duyệt phải sửa là câu viết lệch nguồn:
+
+1. Tách tin thành dữ kiện và ghi bảng theo mẫu ở [bước 3 của agent duyệt](../duyet-tin/SKILL.md#bước-3-đối-chiếu-tin). Mở lại phần nguồn đã lưu để chép đoạn trích.
+2. Xét tin theo mục 2, 4, 7 và 8 của [checklist duyệt](../duyet-tin/checklist.md#8-mục), và so với các chỗ đã sửa lấy ở bước 1.
+3. Dữ kiện `chưa đạt` thì viết lại theo nguồn hoặc bỏ.
+
 Ghi từng tin một, bọc JSON bằng dollar-quote:
 
 ```sql
@@ -115,7 +129,7 @@ select internal.ingest_story('<id lượt chạy>'::uuid, $tin${ ... }$tin$::jso
 
 Hàm trả về `saved` hoặc `duplicate`. `duplicate` nghĩa là ít nhất một địa chỉ đã có trong database và hàm không ghi gì cả. Nếu thật ra đây là sự kiện khác, vì trang gốc được cập nhật trên cùng một địa chỉ, thì ghi lại với địa chỉ riêng của tài liệu; không có địa chỉ riêng thì nêu trong báo cáo. Hàm báo lỗi thì sửa JSON và thử lại một lần.
 
-Xong khi mỗi sự kiện đã đạt có kết quả `saved`, hoặc có lý do chưa ghi được để đưa vào báo cáo.
+Xong khi mọi dữ kiện của mọi tin có một dòng `đạt`, và mỗi sự kiện đã đạt có kết quả `saved`, hoặc có lý do chưa ghi được để đưa vào báo cáo.
 
 ## Bước 6. Đóng lượt chạy và báo cáo
 
