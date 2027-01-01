@@ -20,9 +20,10 @@ const MAX_LINKS = 25;
 // Cách tách mục của từng trang HTML, tìm theo phần đầu địa chỉ; trang khác được tách theo <article>, <tr>, <li>.
 // `each`: một khối chung ngày có nhiều mục. `end`: phần chữ thừa ở cuối mục.
 // `years`: ô chọn năm của trang {NAM}. Ô này chưa có năm đang xem là năm đó chưa có tin, không phải trang hỏng.
+// `lead`: RSS có tiêu đề không nói rõ ngành ("Văn phòng đại diện A bị phạt"), nên in và xét từ khóa cả phần mô tả.
 // `lag`: trang ghi ngày ký và đăng sau đó vài ngày, nên lùi mốc thêm chừng ấy ngày.
 type Page = {
-  split: RegExp; each?: RegExp; end?: RegExp; date?: RegExp; note?: RegExp; us?: boolean; undated?: boolean; years?: RegExp; lag?: number;
+  split: RegExp; each?: RegExp; end?: RegExp; date?: RegExp; note?: RegExp; us?: boolean; undated?: boolean; years?: RegExp; lead?: boolean; lag?: number;
 };
 const PAGES: Record<string, Page> = {
   "vanban.chinhphu.vn": { split: /(?=<tr\b)/i, end: /( [\d/]+)? Tài liệu đính kèm.*/, lag: 14 },
@@ -30,6 +31,11 @@ const PAGES: Record<string, Page> = {
   "luatvietnam.vn": {
     split: /(?=<article class="doc-article)/i, date: /Cập nhật:\s*(\S+)/, note: /Ban hành:\s*[\d/]+/,
   },
+  // Ngày đăng là ngày cuối cùng trong dòng: trước nó là số, tên kết luận, sau nó là tên tệp.
+  "thanhtra.gov.vn": {
+    split: /(?=<tr\b)/i, date: /.*\s(\d\d\/\d\d\/20\d\d)(?!\S)/, end: /\s\d\d\/\d\d\/20\d\d(?!\S)(?!.*\s\d\d\/\d\d\/20\d\d(?!\S)).*/,
+  },
+  "doanhnhan.baophapluat.vn": { split: /(?=<article\b)/i, lead: true },
   // Mục đầu trang không ghi ngày nên vẫn giữ lại.
   "canhgiacduoc.org.vn": { split: /(?=<h[23]><a\b)/i, end: / xem tiếp >>.*/i, undated: true },
   "www.fda.gov/drugs/news-events-human-drugs/": {
@@ -147,7 +153,7 @@ function parseFeed(xml: string, base: string): Item[] {
     const href = tag("link") || (block.match(/<link\b[^>]*rel="alternate"[^>]*>/)?.[0] ?? block).match(/href="([^"]+)"/)?.[1];
     return {
       date: findDate(tag("pubDate") || tag("published") || tag("updated") || tag("dc:date"), true),
-      text: oneLine(tag("title")),
+      text: [tag("title"), pageOf(base).lead ? tag("description") : ""].map(oneLine).filter(Boolean).join(". "),
       url: href ? cleanUrl(href, base) : base,
     };
   });
@@ -198,8 +204,10 @@ export function parseItems(body: string, base: string): Item[] {
 
 async function download(url: string): Promise<{ type: string; body: Buffer }> {
   if (!/^https?:\/\//.test(url)) throw new Error("địa chỉ phải bắt đầu bằng http");
+  const { hostname } = new URL(url);
   const args = [
-    "-gsSL", "--compressed", "--max-time", "45", "--retry", "1", "--retry-delay", String(CRAWL_DELAY[new URL(url).hostname] ?? 3), "--retry-all-errors",
+    "-gsSL", "--compressed", ...(SLOW[hostname] ?? ["--max-time", "45"]),
+    "--retry", "1", "--retry-delay", String(CRAWL_DELAY[hostname] ?? 3), "--retry-all-errors",
     "-A", USER_AGENT, "-w", "%{stderr}\n%{http_code} %{content_type}", "--url", url,
   ];
   try {
@@ -213,6 +221,8 @@ async function download(url: string): Promise<{ type: string; body: Buffer }> {
   }
 }
 
+// Trang gửi chậm, có lúc 120 KB mất nửa phút: chờ lâu hơn, và chỉ thử lại khi lần đầu hỏng sớm để cả lượt quét dưới 2 phút.
+const SLOW: Record<string, string[]> = { "thanhtra.gov.vn": ["--max-time", "75", "--retry-max-time", "40"] };
 // Số giây robots.txt của trang yêu cầu chờ giữa hai lần mở.
 const CRAWL_DELAY: Record<string, number> = { "www.fda.gov": 30, "picscheme.org": 10 };
 const queues = new Map<string, Promise<unknown>>();

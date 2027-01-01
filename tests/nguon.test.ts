@@ -117,3 +117,34 @@ test("Công báo Liên bang Mỹ: suy ra địa chỉ toàn văn ở govinfo.gov
   });
   assert.equal(federalText("https://www.federalregister.gov/api/v1/documents.json"), null);
 });
+
+test("Thanh tra Chính phủ: lấy ngày đăng, bỏ tên tệp, từ khóa giữ được kết luận về y tế", () => {
+  const row = (no: string, name: string, day: string, file: string) => `<tr><td>1</td><td>${no}</td>
+    <td><a href="https://thanhtra.gov.vn/web/guest/ket-luan-thanh-tra?baiVietId=${file.length}">${name}</a></td><td>${day}</td>
+    <td><a href="#"><i></i></a><a href="/documents/7/a.pdf/9a8ef72b?download=true">${file}</a></td></tr>`;
+  const html = `<table><thead><tr><th>Số văn bản</th><th>Ngày xuất bản</th></tr></thead><tbody>
+    ${row("Số: 4793/TB-TTCP", "Thông báo Kết luận thanh tra về quản lý, kinh doanh dược", "11/12/2026", "4793.pdf")}
+    ${row("Số: 5213/TB-TTCP", "Kết luận ngày 01/12/2026 về lĩnh vực phòng bệnh tại Viện Pasteur Nha Trang", "27/12/2026", "document - 2026-12-28T093349.798.pdf")}
+    ${row("", "Kết luận thanh tra về kinh doanh xăng dầu", "10/11/2026", "(2026.10.28) thuốc.pdf")}</tbody></table> Hiển thị 10 20`;
+  const source = parseSources(readFileSync(new URL("../.claude/skills/tim-nguon-tin/nguon-tin.md", import.meta.url), "utf8"))
+    .find((s) => s.url.startsWith("https://thanhtra.gov.vn/"))!;
+  const items = parseItems(html, source.url);
+  assert.deepEqual(items.map((i) => `${i.date} ${i.text}`), [
+    "2026-12-11 1 Số: 4793/TB-TTCP Thông báo Kết luận thanh tra về quản lý, kinh doanh dược",
+    "2026-12-27 1 Số: 5213/TB-TTCP Kết luận ngày 01/12/2026 về lĩnh vực phòng bệnh tại Viện Pasteur Nha Trang",
+    "2026-11-10 1 Kết luận thanh tra về kinh doanh xăng dầu",
+  ]);
+  assert.deepEqual(items.map((i) => wanted(source, i)), [true, true, false]);
+});
+
+test("RSS có tiêu đề không nhắc tới ngành dược: xét cả phần mô tả, chỉ ở trang được khai báo", () => {
+  const rss = `<?xml version="1.0"?><rss><channel><item><title><![CDATA[Văn phòng đại diện A bị phạt 105 triệu đồng]]></title>
+    <link>https://doanhnhan.baophapluat.vn/a.html</link><pubDate>Sat, 12 Dec 2026 03:00:00 GMT</pubDate>
+    <description><![CDATA[Cục Quản lý Dược vừa ban hành quyết định xử phạt.]]></description></item></channel></rss>`;
+  const source = parseSources(readFileSync(new URL("../.claude/skills/tim-nguon-tin/nguon-tin.md", import.meta.url), "utf8"))
+    .find((s) => s.url.startsWith("https://doanhnhan.baophapluat.vn/"))!;
+  const [item] = parseItems(rss, source.url);
+  assert.equal(item.text, "Văn phòng đại diện A bị phạt 105 triệu đồng. Cục Quản lý Dược vừa ban hành quyết định xử phạt.");
+  assert.equal(wanted(source, item), true);
+  assert.equal(parseItems(rss, "https://a.vn/rss")[0].text, "Văn phòng đại diện A bị phạt 105 triệu đồng");
+});

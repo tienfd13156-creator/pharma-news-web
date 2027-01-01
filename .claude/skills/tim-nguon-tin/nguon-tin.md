@@ -22,12 +22,14 @@ Cột "Từ khóa" quyết định mục nào được in; để trống là in 
 | Văn bản Chính phủ, thông tư | 1 | https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=6 | #dược, byt, đấu thầu | Ngày trong danh sách là ngày ký. Mở trang chi tiết để lấy ngày hiệu lực, người ký và tệp PDF. Tệp lỗi hoặc là ảnh quét: chỉ viết điều trang chi tiết ghi. |
 | Văn bản Chính phủ, nghị định | 1 | https://vanban.chinhphu.vn/he-thong-van-ban?classid=1&mode=1&typegroupid=4 | #dược, y tế, đấu thầu | Ngày trong danh sách là ngày ký. Mở trang chi tiết để lấy ngày hiệu lực, người ký và tệp PDF. Tệp lỗi hoặc là ảnh quét: chỉ viết điều trang chi tiết ghi. |
 | Dự thảo Chính phủ lấy ý kiến | 1 | https://chinhphu.vn/du-thao-vbqppl | #dược, y tế, đấu thầu | Ngày trong danh sách là ngày bắt đầu lấy ý kiến. |
+| Thanh tra Chính phủ, kết luận thanh tra | 1 | https://thanhtra.gov.vn/web/guest/ket-luan-thanh-tra?p_p_id=portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku&p_p_lifecycle=0&_portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku_delta=20 | #dược, y tế, bệnh viện, phòng bệnh, tiêm chủng, pasteur, dịch tễ | Ngày trong danh sách là ngày đăng. Lệnh `doc` với địa chỉ ở bảng này in 20 kết luận mới nhất rồi địa chỉ các tệp. Tệp là bản quét, phần chữ sai dấu và sai số: tải về rồi xem từng trang bằng công cụ Read. |
 | LuatVietnam, dược phẩm | 2 | https://luatvietnam.vn/thuc-pham-duoc-pham-49-f1.html | #dược | Ngày đầu dòng là ngày đăng, ngày ký ở trong ngoặc. Chữ và số đôi khi bị chèn dấu cách: đọc kỹ từng con số. |
 | LuatVietnam, y tế | 2 | https://luatvietnam.vn/y-te-suc-khoe-12-f1.html | #dược | Ngày đầu dòng là ngày đăng, ngày ký ở trong ngoặc. Chữ và số đôi khi bị chèn dấu cách: đọc kỹ từng con số. |
 | Trung tâm DI&ADR Quốc gia, tin trong nước | 2 | https://canhgiacduoc.org.vn/Thongtinthuoc/ThongTinYDuoc.aspx | | Đăng lại thông báo của Cục Quản lý Dược, muộn 1-2 tuần, nhiều bài kèm PDF có chữ ký. Mục đầu danh sách không ghi ngày: mở bài để lấy số, ngày quyết định. |
 | Trung tâm DI&ADR Quốc gia, điểm tin an toàn | 2 | https://canhgiacduoc.org.vn/CanhGiacDuoc/DiemTinCGD.aspx | | Bản dịch tin của cơ quan nước ngoài: nguồn chính là trang của cơ quan đó. Mục đầu danh sách không ghi ngày: ngày ở trong bài. |
 | Sức khỏe & Đời sống, y tế | 2 | https://suckhoedoisong.vn/y-te.rss | #dược | Báo của Bộ Y tế. Tin về dự thảo, thông tư, quyết định: tìm thêm văn bản gốc. |
 | Báo Đấu thầu | 2 | https://baodauthau.vn/rss/dau-thau-2.rss | #dược, vật tư y tế | Lấy bài về chính sách, thanh tra, giá thuốc; bỏ bài chỉ nói một gói thầu. |
+| Doanh nhân Pháp luật Việt Nam, pháp luật | 2 | https://doanhnhan.baophapluat.vn/rss/chuyen-muc/phap-luat/feed.xml | #dược | Có bài riêng cho từng quyết định xử phạt, thu hồi của Cục Quản lý Dược, thường ghi số mà không ghi ngày quyết định. |
 | VietTimes, y tế | 3 | https://viettimes.vn/rss/xa-hoi/y-te-120.rss | #dược | |
 | Tuổi Trẻ, sức khỏe | 3 | https://tuoitre.vn/rss/suc-khoe.rss | #dược | |
 | VnExpress, sức khỏe | 3 | https://vnexpress.net/rss/suc-khoe.rss | #dược | |
@@ -75,15 +77,15 @@ Chạy đủ các câu dưới đây bằng công cụ tìm kiếm web, thay `<t
 | Giá thuốc, đấu thầu | `giá thuốc kê khai đấu thầu thuốc bệnh viện <tháng>` | mọi báo Việt Nam |
 | Quy định thế giới | `FDA EMA drug regulatory news <tháng>` | www.raps.org |
 | Chất lượng, nguyên liệu | `API GMP import alert drug shortage India China <tháng>` | www.pharmabiz.com, www.raps.org |
+| Sự kiện đang theo dõi | `<tên> <điều còn thiếu>`, mỗi sự kiện có `tim_tiep` là true một câu; có số văn bản thì chạy thêm câu dưới | mọi báo Việt Nam, hoặc trang của cơ quan ban hành |
 | Toàn văn một văn bản | `"<số văn bản>" <tên thuốc hoặc trích yếu>`, chạy khi có số văn bản mà chưa có bản gốc; so lại số trong kết quả, vì công cụ hay trả về văn bản khác | canhgiacduoc.org.vn, luatvietnam.vn |
 
 ## Tìm bản gốc
 
-Tìm theo thứ tự: liên kết trong bài, trang của cơ quan ban hành, rồi số văn bản (dòng "Toàn văn một văn bản" ở bảng trên). Trang của cơ quan ban hành là trang của họ ở bảng nguồn, hoặc một trong hai trang sau:
+Tìm theo thứ tự: liên kết trong bài, trang của cơ quan ban hành, rồi số văn bản (dòng "Toàn văn một văn bản" ở bảng trên). Trang của cơ quan ban hành là trang của họ ở bảng nguồn, kể cả kết luận của Thanh tra Chính phủ, hoặc một trong hai trang sau:
 
 | Bản gốc | Nơi tìm | Cách đọc |
 | :-- | :-- | :-- |
-| Kết luận của Thanh tra Chính phủ | https://thanhtra.gov.vn/web/guest/ket-luan-thanh-tra?p_p_id=portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku&p_p_lifecycle=0&_portal_cms_tintuc_PortalCmsTintucPortlet_INSTANCE_tjku_delta=20 | 20 thông báo mới nhất, mỗi thông báo có số, tên, ngày đăng và tên tệp; địa chỉ các tệp in ở cuối. Tệp là bản quét, phần chữ sai dấu và sai số: tải về rồi xem từng trang bằng công cụ Read. |
 | Dự thảo, hướng dẫn, quy định của FDA | https://www.federalregister.gov/api/v1/documents.json?per_page=5&order=newest&conditions%5Bagencies%5D%5B%5D=food-and-drug-administration&conditions%5Bterm%5D=<từ trong tên> | `html_url` là địa chỉ của thông báo: thêm vào tin, vì ngày đăng và hạn góp ý ở đó. Lệnh `doc` in phần tóm tắt rồi toàn văn. |
 | Thư phê duyệt, nhãn thuốc của FDA | https://api.fda.gov/drug/drugsfda.json?limit=5&search=products.brand_name:"<tên thuốc>" | Dấu cách trong tên viết thành `+`. Trong `application_docs`, `Letter` là thư, `Label` là nhãn; thuốc vừa duyệt vài ngày sau mới có. |
 

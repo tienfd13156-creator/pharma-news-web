@@ -20,3 +20,21 @@ for (const file of files) {
     }
   });
 }
+
+test("ghi chú lượt chạy: câu đóng lượt khớp với câu lấy mốc quét và câu đọc danh sách theo dõi", () => {
+  const skill = readFileSync(join(dirs[0], "SKILL.md"), "utf8");
+  const closing = skill.match(/note = '([^']+)'\s*\|\| '([^']+)' \|\| \(\$td\$(.+?)\$td\$::jsonb\)::text/);
+  assert.ok(closing, "không thấy câu đóng lượt chạy");
+  const list = JSON.parse(closing[3]) as Record<string, unknown>[];
+  const note = closing[1] + closing[2] + JSON.stringify(list);
+  const patterns = [...skill.matchAll(/note like '([^']+)'/g)].map((m) => m[1]);
+  assert.ok(patterns.some((p) => p.includes("theo-doi")) && patterns.includes("tim-nguon-tin:%"));
+  for (const pattern of patterns) {
+    const regex = pattern.split("%").map((part) => part.replace(/[[\]\\.*+?^${}()|]/g, "\\$&")).join("[^]*");
+    assert.match(note, new RegExp(`^${regex}$`), pattern);
+  }
+  const reading = skill.match(/substring\(note from '([^']+)'\)/)?.[1];
+  assert.deepEqual(JSON.parse(note.match(new RegExp(reading!, "s"))![1]), list);
+  const columns = skill.match(/jsonb_to_recordset\(r\.ds\) as x\(([^)]+)\)/)![1].split(",").map((c) => c.trim().split(" ")[0]);
+  assert.deepEqual(columns, Object.keys(list[0]), "câu đọc và câu ghi dùng tên trường khác nhau");
+});
